@@ -11,7 +11,7 @@ const active = (o = {}) => ({ json: { ok: true, state: 'active', token: TOK_GUES
 const NOT_YET = { json: { ok: true, state: 'not_yet' } };
 const codeCalls = (h) => h.mock.callsOf('guide_code_v1');
 const mk = async (browser, handler, opts = {}) => {
-  const h = await newPage(browser, { codeFirst: true, ...opts });
+  const h = await newPage(browser, { gate: false, ...opts });
   h.mock.set('guide_code_v1', handler || (() => active()));
   h.reqs = [];
   h.page.on('request', (r) => h.reqs.push({ url: r.url(), body: r.postData() || '' }));
@@ -91,7 +91,7 @@ test('K3-4c slow_down, busy and a network failure on a quiet retry keep the pend
   const h = await mk(browser, seq([NOT_YET, { json: { ok: false, outcome: 'slow_down' } }, { json: { ok: false, outcome: 'busy' } }, 'abort', active()]));
   await hit(h);
   await h.page.locator('#g-notyet-btn').click();
-  for (let i = 0; i < 4; i++) await h.page.clock.fastForward(10 * MIN + 2000);
+  for (let i = 0; i < 4; i++) { const n = i + 2; await h.page.clock.fastForward(10 * MIN + 2000); await expect.poll(() => codeCalls(h).length).toBe(n); } // one ten-minute floor per retry; wait for each answer before the next window (the answers are async)
   await expect(h.page.locator('#greet')).toContainText('Sample');
   expect(codeCalls(h)).toHaveLength(5);
   await h.context.close();
@@ -129,14 +129,15 @@ test('K3-5b an active code while staff is signed in does not replace staff', asy
 });
 
 for (const [sheet, lock] of [['wifi', '#wifilock'], ['arrive', '#locklock']]) {
-  test(`K3-6 (OG5 through the code box) a code typed in the box opened from the ${sheet} lock card returns to that sheet`, async ({ browser }) => {
+  test(`K3-6 (OG5 through the name box) a code pasted in the name box opened from the ${sheet} lock card returns to that sheet`, async ({ browser }) => {
     const h = await mk(browser);
+    await seed(h.context, { cg_guest_until: String(NOW_MS + 3600e3), cg_guest_name: 'Pia' }); // a phone on a 24 h pass sees lock cards (the only visitor who does since D-471)
     await ready(h.page);
     await openSheet(h.page, sheet);
     await h.page.locator(`${lock} .locked [data-open="verify"]`).click();
-    await expect(h.page.locator('#g-code')).toBeVisible();
-    await h.page.locator('#gcode').fill(CODE);
-    await h.page.locator('#g-code-go').click();
+    await expect(h.page.locator('#g-name')).toBeVisible();
+    await h.page.locator('#gn').fill(CODE); // a code pasted in the name box is a code
+    await h.page.locator('#g-name-go').click();
     await expect(h.page.locator('#gate')).toBeHidden();
     await expect(h.page.locator(`#sh-${sheet}.on`), 'back on the item').toHaveCount(1);
     if (sheet === 'wifi') await expect(h.page.locator('#wifilock')).toContainText(WIFI.pass);
@@ -148,39 +149,21 @@ for (const [sheet, lock] of [['wifi', '#wifilock'], ['arrive', '#locklock']]) {
   });
 }
 
-test('K3-6b Escape and focus on the code box: Escape leaves the page usable, the box takes focus', async ({ browser }) => {
-  const h = await mk(browser);
-  await ready(h.page);
-  await h.page.locator('#vchip').click();
+test('K3-6b the code box (opened by a refused code) takes focus; Back returns to the name page', async ({ browser }) => {
+  const h = await mk(browser, () => ({ json: { ok: false, outcome: 'not_found' } }));
+  await hit(h);
+  await expect(h.page.locator('#g-code')).toBeVisible();
   await expect(h.page.locator('#gcode')).toBeFocused();
   await h.page.locator('#g-code-back').click();
-  await expect(h.page.locator('#gate')).toBeHidden();
+  await expect(h.page.locator('#g-name')).toBeVisible();
   await h.context.close();
 });
 
-test('K3-7 a quiet retry never takes over a typed date step or the staff code step', async ({ browser }) => {
-  const h = await mk(browser, seq([NOT_YET, active(), active()]));
-  await hit(h);
-  await h.page.locator('#g-notyet-btn').click();
-  await h.page.locator('#vchip').click();
-  await h.page.locator('#g-code-date').click();
-  await h.page.locator('#gdate').fill(TODAY);
-  await h.page.locator('#g-initial').waitFor({ state: 'visible' });
-  await h.page.locator('#ginit').fill('M');
-  await h.page.clock.fastForward(10 * MIN + 2000);
-  await expect.poll(() => codeCalls(h).length).toBe(2);
-  await h.page.waitForTimeout(300);
-  await expect(h.page.locator('#g-initial'), 'typing is not interrupted').toBeVisible();
-  await expect(h.page.locator('#ginit')).toHaveValue('M');
-  expect(await ls(h.page, 'ch_v2_verified')).toBeNull();
-  await h.page.locator('#g-back').click();
-  await h.page.locator('#g-date').waitFor({ state: 'visible' });
-  await h.context.close();
+test('K3-7 a quiet retry never takes over the staff code step (the typed date step was removed in D-471)', async ({ browser }) => {
   const s = await mk(browser, seq([NOT_YET, active(), active()]));
   await hit(s);
   await s.page.locator('#g-notyet-btn').click();
-  await s.page.locator('#vchip').click();
-  await s.page.locator('#g-code-date').click();
+  await s.page.evaluate(() => document.querySelector('[data-open="verify"]').click());
   await s.page.locator('#g-admin-link').click();
   await s.page.locator('#gpw').fill('4242');
   await s.page.clock.fastForward(10 * MIN + 2000);
@@ -199,46 +182,13 @@ test('K3-7 a quiet retry never takes over a typed date step or the staff code st
   await s.context.close();
 });
 
-test('K3-8 a date older than 90 days with no stay on the device: "ended, check the date" in the gate, nothing stored, no goodbye page', async ({ browser }) => {
-  const h = await mk(browser);
-  h.mock.set('guide_session_v1', () => ({ json: { ok: false, reason: 'expired' } }));
-  await ready(h.page);
-  await h.page.locator('#vchip').click();
-  await h.page.locator('#g-code-date').click();
-  await h.page.locator('#gdate').fill(addDays(TODAY, -200));
-  await h.page.locator('#g-initial').waitFor({ state: 'visible' });
-  await h.page.locator('#ginit').fill('M');
-  await h.page.locator('#g-open').click();
-  await expect(h.page.locator('#g-fail1')).toContainText('has ended');
-  await expect(h.page.locator('#farewell-page')).toBeHidden();
-  expect(await ls(h.page, 'ch_v2_verified')).toBeNull();
-  await h.page.reload();
-  await expect(h.page.locator('#farewell-page')).toBeHidden();
-  await h.context.close();
-});
+/* K3-8 (a date older than 90 days: ended) and K3-9 (too early, date + letter) retired in D-471 with the date step. Equivalent protection: the code route keeps its own ended and not-yet answers ('K3 not yet' and 'K3 refusals' in k3-code.spec), and name-gate.spec NG20 covers a closed 24 h window. */
 
-test('K3-9 too early (date + letter) and no name: Airbnb guests use the code, direct guests come back on the date', async ({ browser }) => {
-  const h = await mk(browser);
-  h.mock.set('guide_session_v1', () => ({ json: { ok: false, reason: 'too_early', opens_on: addDays(TODAY, 4) } }));
-  await ready(h.page);
-  await h.page.locator('#vchip').click();
-  await h.page.locator('#g-code-date').click();
-  await h.page.locator('#gdate').fill(addDays(TODAY, 7));
-  await h.page.locator('#ginit').fill('M'); await h.page.locator('#g-open').click();
-  await expect(h.page.locator('#g-fail1')).toContainText('Airbnb guests can use their booking code now. Booked direct? Come back on');
-  await expect(h.page.locator('#g-fail1')).toContainText('or message us.');
-  await expect(h.page.locator('#g-fail1')).not.toContainText('Your booking code opens it now');
-  await h.page.locator('#g-retry').click();
-  h.mock.set('guide_session_v1', () => ({ json: { ok: false, reason: 'no_name' } }));
-  await h.page.locator('#gdate').fill(TODAY); await h.page.locator('#ginit').fill('M'); await h.page.locator('#g-open').click();
-  await expect(h.page.locator('#g-fail1')).toContainText('Airbnb guests can use their booking code');
-  await h.context.close();
-});
 
 test('K3-11 arrow keys in the code box (a textarea) do not page the chapters behind the gate', async ({ browser }) => {
-  const h = await mk(browser);
-  await ready(h.page);
-  await h.page.locator('#vchip').click();
+  const h = await mk(browser, () => ({ json: { ok: false, outcome: 'not_found' } }));
+  await hit(h);
+  await h.page.locator('#g-code').waitFor({ state: 'visible' });
   await h.page.locator('#gcode').focus();
   const before = await h.page.evaluate(chap);
   await h.page.keyboard.press('ArrowRight'); await h.page.keyboard.press('ArrowRight'); await h.page.keyboard.press('ArrowLeft');
@@ -249,7 +199,7 @@ test('K3-11 arrow keys in the code box (a textarea) do not page the chapters beh
   await h.context.close();
 });
 
-test('K3-12 a sign-in resets the silent-mint log (code and date + letter)', async ({ browser }) => {
+test('K3-12 a sign-in resets the silent-mint log (code; the date + letter half was removed in D-471, the name sign-in is checked in the next block)', async ({ browser }) => {
   const h = await mk(browser);
   await seed(h.context, { cg_mintlog: JSON.stringify([Date.now(), Date.now(), Date.now(), Date.now(), Date.now(), Date.now()]) });
   await hit(h);
@@ -259,11 +209,8 @@ test('K3-12 a sign-in resets the silent-mint log (code and date + letter)', asyn
   const g = await mk(browser);
   await seed(g.context, { cg_mintlog: JSON.stringify([Date.now(), Date.now(), Date.now()]) });
   await ready(g.page);
-  await g.page.locator('#vchip').click();
-  await g.page.locator('#g-code-date').click();
-  await g.page.locator('#gdate').fill(TODAY);
-  await g.page.locator('#ginit').fill('M'); await g.page.locator('#g-open').click();
-  await g.page.locator('#g-success').waitFor({ state: 'visible' });
+  await g.page.locator('#gn').fill('Maria'); await g.page.locator('#g-name-go').click(); // the name sign-in clears the log too
+  await expect(g.page.locator('#gate')).toBeHidden();
   expect(await ls(g.page, 'cg_mintlog')).toBeNull();
   await g.context.close();
 });
@@ -389,13 +336,19 @@ for (const w of [320, 375]) {
     await shot(h.page, `k3r1-opens-on-${w}`);
     await h.page.locator('.sheet.on .x').click();
     await h.page.evaluate(() => { localStorage.clear(); });
-    await h.page.goto('about:blank'); await ready(h.page);
-    await h.page.locator('#vchip').click();
+    await h.page.goto('about:blank'); await ready(h.page); // a clean phone: the name page
     const probe = (sel) => h.page.evaluate((s) => {
       const e = document.querySelector(s), r = e.getBoundingClientRect(), pts = [[r.left + r.width * .12, r.top + r.height / 2], [r.right - r.width * .12, r.top + r.height / 2], [r.left + r.width / 2, r.top + r.height * .2], [r.left + r.width / 2, r.bottom - r.height * .2], [r.left + r.width / 2, r.top + r.height / 2]];
       return { h: Math.round(r.height), hits: pts.map(([x, y]) => { const t = document.elementFromPoint(x, y); return !!t && (t === e || e.contains(t)); }) };
     }, sel);
-    for (const sel of ['#g-code-go', '#g-code-date', '#g-code-back', '#gcode']) {
+    for (const sel of ['#g-name-go', '#gn', '#g-admin-link']) {
+      const m = await probe(sel);
+      expect(m.h, sel).toBeGreaterThanOrEqual(44);
+      expect(m.hits, sel).toEqual([true, true, true, true, true]);
+    }
+    h.mock.set('guide_code_v1', () => ({ json: { ok: false, outcome: 'not_found' } }));
+    await h.page.goto(URL_ROOT + '#' + CODE, { waitUntil: 'load' }); await h.page.locator('#g-code').waitFor({ state: 'visible' }); // the code box, reached by a refused code
+    for (const sel of ['#g-code-go', '#g-code-back', '#gcode']) {
       const m = await probe(sel);
       expect(m.h, sel).toBeGreaterThanOrEqual(44);
       expect(m.hits, sel).toEqual([true, true, true, true, true]);

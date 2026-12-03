@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { TODAY, WIFI, NOW_MS, TOK_GUEST, addDays, defaults, newPage, ready, seed, stay, ls, guestGate , tryDate } from './helpers.mjs';
+import { TODAY, WIFI, NOW_MS, TOK_GUEST, addDays, defaults, newPage, ready, seed, stay, ls, guestGate } from './helpers.mjs';
 
 /* Round 3: the silent token mint (guide_session_v1), its stored limits, the could-not-load card, extended stay, staff without a token. Mocked backend, invented values. */
 const DAY = 864e5, MIN = 6e4;
@@ -12,7 +12,7 @@ const wake = async (page, ms) => { await page.clock.fastForward(ms); await page.
 const tryAgain = (page) => page.locator('#secretry').dispatchEvent('click'); // the card sits in another chapter of the pager
 
 test('R3 mid-stay, no token: one silent mint, Wi-Fi shows with no second verification, initial taken from the stored date + letter sign-in', async ({ browser }) => {
-  const h = await newPage(browser);
+  const h = await newPage(browser, { gate: false });
   await seed(h.context, v7Stay('Maria', { extra: { cg_initial: 'M' } }));
   await ready(h.page);
   await expect(h.page.locator('#wifilock')).toContainText(WIFI.pass);
@@ -29,7 +29,7 @@ test('R3 mid-stay, no token: one silent mint, Wi-Fi shows with no second verific
 
 test('R3 no stored letter (a name alone, missing or a placeholder, is never a letter): no mint, and Open my stay shows', async ({ browser }) => {
   for (const name of ['', 'Guest', 'Reserved', 'Maria']) {
-    const h = await newPage(browser);
+    const h = await newPage(browser, { gate: false });
     await seed(h.context, v7Stay(name, { noInitial: true }));
     await ready(h.page);
     await expect(h.page.locator('#wifilock button')).toContainText('Open my stay');
@@ -40,7 +40,7 @@ test('R3 no stored letter (a name alone, missing or a placeholder, is never a le
 });
 
 test('R3 no_name: verified guest sees Open my stay (S3.3); 3 reloads stay at one call, also past 6 h', async ({ browser }) => {
-  const h = await newPage(browser);
+  const h = await newPage(browser, { gate: false });
   h.mock.set('guide_session_v1', refuse('no_name'));
   await seed(h.context, v7Stay('Maria', { extra: { cg_initial: 'M' } })); // signed in earlier with a name the server cannot match
   await ready(h.page);
@@ -70,7 +70,7 @@ test('R3 no_name: verified guest sees Open my stay (S3.3); 3 reloads stay at one
 });
 
 test('R3 too_early: one call at check-in minus 7 days, none on reload; two days before check-in one more call stores the token', async ({ browser }) => {
-  const h = await newPage(browser);
+  const h = await newPage(browser, { gate: false });
   let early = true;
   h.mock.set('guide_session_v1', (b) => (early ? { json: { ok: false, reason: 'too_early' } } : defaults().guide_session_v1(b)));
   await seed(h.context, v7Stay('Maria', { ci: addDays(TODAY, 7), co: addDays(TODAY, 9) }));
@@ -93,7 +93,7 @@ test('R3 too_early: one call at check-in minus 7 days, none on reload; two days 
 });
 
 test('R3 too_early inside the 3-day window: at most one call an hour', async ({ browser }) => {
-  const h = await newPage(browser);
+  const h = await newPage(browser, { gate: false });
   h.mock.set('guide_session_v1', refuse('too_early'));
   await seed(h.context, v7Stay('Maria', { ci: addDays(TODAY, 2), co: addDays(TODAY, 4) }));
   await ready(h.page);
@@ -107,7 +107,7 @@ test('R3 too_early inside the 3-day window: at most one call an hour', async ({ 
 
 for (const mode of ['abort', 'hang']) {
   test(`R3 network ${mode === 'hang' ? 'timeout (8 s)' : 'error'}: no retry within 60 s, one retry after`, async ({ browser }) => {
-    const h = await newPage(browser);
+    const h = await newPage(browser, { gate: false });
     let fail = true;
     h.mock.set('guide_session_v1', (b) => (fail ? mode : defaults().guide_session_v1(b)));
     await seed(h.context, v7Stay('Maria'));
@@ -128,7 +128,7 @@ for (const mode of ['abort', 'hang']) {
 }
 
 test('R3 throttled / busy: wait 15 min', async ({ browser }) => {
-  const h = await newPage(browser);
+  const h = await newPage(browser, { gate: false });
   h.mock.set('guide_session_v1', refuse('throttled'));
   await seed(h.context, v7Stay('Maria'));
   await ready(h.page);
@@ -141,12 +141,15 @@ test('R3 throttled / busy: wait 15 min', async ({ browser }) => {
 });
 
 test('R3 cap: at most 6 silent calls per device per 24 h, then again after 24 h', async ({ browser }) => {
-  const h = await newPage(browser);
+  const h = await newPage(browser, { gate: false });
   h.mock.set('guide_session_v1', refuse('busy'));
   await seed(h.context, v7Stay('Maria', { co: addDays(TODAY, 4) }));
   await ready(h.page);
   await expect.poll(() => mints(h).length).toBe(1);
-  for (let n = 2; n <= 6; n++) { await wake(h.page, 16 * MIN); await expect.poll(() => mints(h).length).toBe(n); }
+  const noteAt = async () => { const v = await ls(h.page, 'cg_mint'); return v ? JSON.parse(v).at : 0; };
+  let seen = 0;
+  await expect.poll(noteAt).toBeGreaterThan(seen); seen = await noteAt();
+  for (let n = 2; n <= 6; n++) { await wake(h.page, 16 * MIN); await expect.poll(() => mints(h).length).toBe(n); await expect.poll(noteAt).toBeGreaterThan(seen); seen = await noteAt(); /* the answer has landed (the cg_mint note is written): a wake while the call is still out is skipped by design */ }
   await wake(h.page, 16 * MIN); await h.page.waitForTimeout(300);
   await tryAgain(h.page); await h.page.waitForTimeout(300);
   await h.page.reload(); await h.page.waitForTimeout(300);
@@ -159,14 +162,14 @@ test('R3 cap: at most 6 silent calls per device per 24 h, then again after 24 h'
 test('R3 never mints: unverified visitor, guest pass, expired guest (farewell), staff', async ({ browser }) => {
   const poke = async (h) => { await h.page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); window.dispatchEvent(new Event('online')); }); await h.page.waitForTimeout(400); };
   { // unverified: confirm card stays
-    const h = await newPage(browser);
+    const h = await newPage(browser, { gate: false });
     await ready(h.page); await poke(h);
     await expect(h.page.locator('#wifilock .locked')).toHaveCount(1);
     expect(mints(h)).toHaveLength(0);
     await clean(h);
   }
   { // 24 h guest pass
-    const h = await newPage(browser);
+    const h = await newPage(browser, { gate: false });
     await seed(h.context, { cg_guest_until: String(NOW_MS + DAY), cg_guest_name: 'Pat' });
     await ready(h.page); await poke(h);
     await expect(h.page.locator('#wifilock .locked')).toHaveCount(1);
@@ -174,7 +177,7 @@ test('R3 never mints: unverified visitor, guest pass, expired guest (farewell), 
     await clean(h);
   }
   { // expired stay: the farewell page
-    const h = await newPage(browser);
+    const h = await newPage(browser, { gate: false });
     await seed(h.context, stay({ name: 'Maria', ci: addDays(TODAY, -7), co: addDays(TODAY, -5), firstMs: NOW_MS - 10 * DAY, extra: { cg_initial: 'M' } }));
     await ready(h.page); await poke(h);
     await expect(h.page.locator('#farewell-page')).toBeVisible();
@@ -183,7 +186,7 @@ test('R3 never mints: unverified visitor, guest pass, expired guest (farewell), 
     await clean(h);
   }
   { // staff, no token
-    const h = await newPage(browser);
+    const h = await newPage(browser, { gate: false });
     await seed(h.context, v7Stay('Lloyd', { extra: { ch_v2_isAdmin: 'true' } }));
     await ready(h.page); await poke(h);
     expect(mints(h)).toHaveLength(0);
@@ -192,7 +195,7 @@ test('R3 never mints: unverified visitor, guest pass, expired guest (farewell), 
 });
 
 test('R3 m1: an extended stay lifts the farewell without a reload, and the Wi-Fi follows', async ({ browser }) => {
-  const h = await newPage(browser);
+  const h = await newPage(browser, { gate: false });
   h.mock.set('verify_booking', (b) => ({ json: { found: true, expired: false, checkin_date: b.p_checkin_date, checkout_date: addDays(TODAY, 2), nights: 5 } })); // S3.1: the date-only check lifts the farewell, the silent mint then fetches the token by the stored letter
   h.mock.set('guide_session_v1', (b) => ({ json: { ok: true, token: TOK_GUEST, guest_label: 'Maria', checkin_date: b.p_checkin_date, checkout_date: addDays(TODAY, 2) } }));
   await seed(h.context, stay({ name: 'Maria', ci: addDays(TODAY, -3), co: addDays(TODAY, -2), firstMs: NOW_MS - 10 * DAY, extra: { cg_initial: 'M' } }));
@@ -210,7 +213,7 @@ test('R3 m1: an extended stay lifts the farewell without a reload, and the Wi-Fi
 });
 
 test('R3 m1: a booking that is really over keeps the farewell after the reconcile', async ({ browser }) => {
-  const h = await newPage(browser);
+  const h = await newPage(browser, { gate: false });
   h.mock.set('verify_booking', (b) => ({ json: { found: true, expired: true, checkin_date: b.p_checkin_date, checkout_date: addDays(TODAY, -2), nights: 1 } }));
   await seed(h.context, stay({ name: 'Maria', ci: addDays(TODAY, -3), co: addDays(TODAY, -2), firstMs: NOW_MS - 10 * DAY }));
   await ready(h.page);
@@ -223,7 +226,7 @@ test('R3 m1: a booking that is really over keeps the farewell after the reconcil
 });
 
 test('R3 m2: staff without a token see the could-not-load card; Try again re-opens the code step and the code is never stored', async ({ browser }) => {
-  const h = await newPage(browser);
+  const h = await newPage(browser, { gate: false });
   await seed(h.context, v7Stay('Lloyd', { extra: { ch_v2_isAdmin: 'true' } }));
   await ready(h.page);
   await expect(h.page.locator('#secretry')).toHaveCount(1);
@@ -242,10 +245,10 @@ test('R3 m2: staff without a token see the could-not-load card; Try again re-ope
 });
 
 test('R3 the first load has no console error and the font stylesheet is requested with CORS', async ({ browser }) => {
-  const h = await newPage(browser);
+  const h = await newPage(browser, { gate: false });
   await ready(h.page);
   expect(await h.page.locator('link[href*="fonts.googleapis.com/css2"]').getAttribute('crossorigin')).not.toBeNull();
-  expect(await h.page.title()).toBe('Cascade Guest Guide v9.1');
+  expect(await h.page.title()).toBe('Cascade Guest Guide v9.2');
   expect(h.errors).toEqual([]);
   expect(h.consoleErrors).toEqual([]);
   await clean(h);

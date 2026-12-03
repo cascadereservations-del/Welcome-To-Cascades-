@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { TODAY, WIFI, TOK_GUEST, URL_ROOT, PORT, newPage, ready, seed, stay, ls, guestGate, addDays , tryDate } from './helpers.mjs';
+import { NOW_MS, TODAY, WIFI, TOK_GUEST, TOK_NAME, PASS, URL_ROOT, PORT, newPage, ready, seed, stay, ls, guestGate, addDays } from './helpers.mjs';
 
 /* quirks-20261203 lane L3: the guide opens for everyone; only private items ask for the booking; events go to guide_track_v1.
    Every Supabase call is answered by the mock in helpers.mjs (nothing leaves this machine). Invented values only. */
@@ -10,6 +10,8 @@ const SHOTS = process.env.GUIDE_SHOTS_DIR || 'out/shots';
 const shot = async (page, name) => { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, name), animations: 'disabled' }); };
 const SW_URL = `http://127.0.0.1:${PORT}/Welcome-To-Cascades-/index.html?sw=1`;
 const ON_GROUND = '+639170000000';
+/* D-471: the name page is the first screen, so a phone that browses with no stay and no gate is a phone on a 24 h guest pass. The events, the layout and the lock cards of an unsigned visitor are tested on that phone. */
+const PASS_PHONE = { cg_guest_until: String(NOW_MS + 3600e3), cg_guest_name: 'Pia' };
 
 /** Inject the test-only overrides so the positive path of the events can run on 127.0.0.1 in an automated browser. */
 async function allowEvents(context, { host = true, webdriver = true } = {}) {
@@ -62,17 +64,16 @@ const PUBLIC_LINES = /\+63 ?962 ?316 ?0213|\+63 ?998 ?598 ?7207|\+63 ?943 ?341 ?
 const NO_ONGROUND = /Demo host|\+63 ?9\d\d|09\d{2} ?\d{3} ?\d{4}|9\d{2} ?\d{3} ?\d{4}/;
 
 /* ---------- 1. first open: no gate ---------- */
-test('OG1 a first-time visitor sees the guide at once: no gate, nothing inert, the chip is offered, no sign-in call', async ({ browser }) => {
-  const h = await newPage(browser);
+test('OG1 a first-time visitor meets the name page: the gate is up, the guide behind it is inert, no sign-in call (D-471 replaces "the guide opens at once")', async ({ browser }) => {
+  const h = await newPage(browser, { gate: false });
   await ready(h.page);
-  await expect(h.page.locator('#gate')).toBeHidden();
-  expect(await h.page.evaluate(() => document.querySelector('#book').inert || document.querySelector('.dock').inert), 'guide is usable').toBe(false);
-  await expect(h.page.locator('#vchip')).toBeVisible();
-  await expect(h.page.locator('#vchip')).toHaveText('Confirm to see Wi-Fi and stay');
-  await expect(h.page.locator('#greet')).not.toHaveText(/,/); // no name
+  await expect(h.page.locator('#gate')).toBeVisible();
+  await expect(h.page.locator('#gn')).toBeVisible();
+  expect(await h.page.evaluate(() => document.querySelector('#book').inert && document.querySelector('.dock').inert), 'the guide behind the name page is inert').toBe(true);
   await h.page.waitForTimeout(500);
   expect(h.mock.callsOf('verify_booking'), 'no check at open').toEqual([]);
   expect(h.mock.callsOf('guide_session_v1'), 'no sign-in at open').toEqual([]);
+  expect(h.mock.callsOf('guide_name_v1'), 'no name call before a name is sent').toEqual([]);
   expect(h.mock.callsOf('guide_secrets_v1'), 'no secrets at open').toEqual([]);
   expect(h.errors).toEqual([]);
   expect(h.consoleErrors).toEqual([]);
@@ -82,7 +83,7 @@ test('OG1 a first-time visitor sees the guide at once: no gate, nothing inert, t
 
 test('OG1b the chip is for unverified visitors only: a signed-in stay and staff do not get it', async ({ browser }) => {
   for (const entries of [stay({ ci: TODAY, co: addDays(TODAY, 2), token: TOK_GUEST }), { ch_v2_isAdmin: 'true', ch_v2_verified: 'true', ch_v2_guestName: JSON.stringify('Staff') }]) {
-    const h = await newPage(browser);
+    const h = await newPage(browser, { gate: false });
     await seed(h.context, entries);
     await ready(h.page);
     await expect(h.page.locator('#gate')).toBeHidden();
@@ -93,7 +94,7 @@ test('OG1b the chip is for unverified visitors only: a signed-in stay and staff 
 
 /* ---------- 2. every private item is locked ---------- */
 test('OG2 every private item is locked before sign-in: Wi-Fi, door guide, name and dates, on-ground contact', async ({ browser }) => {
-  const h = await newPage(browser);
+  const h = await newPage(browser, { gate: false });
   await ready(h.page);
   await openSheet(h.page, 'wifi');
   await expect(h.page.locator('#wifilock .locked')).toHaveCount(1);
@@ -129,7 +130,7 @@ test('OG2 every private item is locked before sign-in: Wi-Fi, door guide, name a
 
 /* ---------- 3. no phone or on-ground name in the source ---------- */
 test('OG3 no on-ground phone or name in index.html or sw.js (source, not only DOM)', async ({ browser }) => {
-  const h = await newPage(browser);
+  const h = await newPage(browser, { gate: false });
   for (const f of ['index.html', 'sw.js']) {
     const body = await (await h.page.request.get(`http://127.0.0.1:${PORT}/${f}`)).text();
     expect(body, f).not.toMatch(/Demo host/);
@@ -146,46 +147,19 @@ test('OG3 no on-ground phone or name in index.html or sw.js (source, not only DO
 });
 
 /* ---------- 4. keep browsing ---------- */
-test('OG4 Keep browsing: the gate (opened from the chip) always has it, 44 px high, and one tap returns', async ({ browser }) => {
-  const h = await newPage(browser);
-  await ready(h.page);
-  await h.page.locator('#vchip').click();
-  await expect(h.page.locator('#gate')).toBeVisible();
-  const link = h.page.locator('#g-guide-back');
-  await expect(link).toBeVisible();
-  await expect(link).toHaveText('← Keep browsing');
-  expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
-  await link.click();
-  await expect(h.page.locator('#gate')).toBeHidden();
-  expect(await h.page.evaluate(() => document.querySelector('#book').inert)).toBe(false);
-  await clean(h);
-});
+/* OG4 and OG4b (Keep browsing on the gate) retired in D-471: the name page has no Keep browsing. Equivalent protection: name-gate.spec NG1 asserts #g-guide-back does not exist and #book is inert; k3r1 K3-6 (return to the sheet after a lock card) covers the return path. */
 
-test('OG4b Keep browsing after a lock card returns to the sheet the visitor was in; a fresh visitor with a stored name but no check has it too', async ({ browser }) => {
-  const h = await newPage(browser);
-  await ready(h.page);
-  await openSheet(h.page, 'wifi');
-  await h.page.locator('#wifilock .locked [data-open="verify"]').click();
-  await expect(h.page.locator('#gate')).toBeVisible();
-  await h.page.locator('#g-guide-back').click();
-  await expect(h.page.locator('#gate')).toBeHidden();
-  await expect(h.page.locator('#sh-wifi.on')).toHaveCount(1);
-  await expect(h.page.locator('#wifilock .locked')).toHaveCount(1);
-  await clean(h);
-});
 
 /* ---------- 5. verify from a lock, and land back on the item ---------- */
 for (const [sheet, lock] of [['wifi', '#wifilock'], ['arrive', '#locklock']]) {
   test(`OG5 verify from the ${sheet} lock card returns to the ${sheet} sheet with the item unlocked`, async ({ browser }) => {
-    const h = await newPage(browser, { codeFirst: true }); // no hidden step over the code box here: the date way is taken by an explicit tap (the code way is in k3r1.spec.mjs)
+    const h = await newPage(browser, { gate: false });
+    await seed(h.context, PASS_PHONE); // lock cards are shown only to a phone on a 24 h pass (the code way is in k3r1.spec.mjs K3-6)
     await ready(h.page);
     await openSheet(h.page, sheet);
     await h.page.locator(`${lock} .locked [data-open="verify"]`).click();
-    await expect(h.page.locator('#g-code')).toBeVisible();
-    await h.page.locator('#g-code-date').click();
+    await expect(h.page.locator('#g-name')).toBeVisible();
     await guestGate(h.page);
-    await h.page.locator('#g-success-btn').waitFor({ state: 'visible' });
-    await h.page.locator('#g-success-btn').click();
     await expect(h.page.locator('#gate')).toBeHidden();
     await expect(h.page.locator(`#sh-${sheet}.on`), 'back on the item').toHaveCount(1);
     if (sheet === 'wifi') await expect(h.page.locator('#wifilock')).toContainText(WIFI.pass);
@@ -196,16 +170,10 @@ for (const [sheet, lock] of [['wifi', '#wifilock'], ['arrive', '#locklock']]) {
 }
 
 test('OG5b verify from the welcome chip lands on the welcome chapter, the contact chapter now shows the on-ground number, and a wrong date does not unlock anything', async ({ browser }) => {
-  const h = await newPage(browser);
+  const h = await newPage(browser, { gate: false });
   await ready(h.page);
-  await h.page.locator('#vchip').click();
-  await tryDate(h.page, addDays(TODAY, -40)); // no booking on that date
-  await h.page.locator('#g-fail1').waitFor({ state: 'visible' });
-  await expect(h.page.locator('#g-fail1')).toBeVisible();
   expect(await ls(h.page, 'ch_v2_verified')).toBeNull();
-  await h.page.locator('#g-retry').click();
   await guestGate(h.page);
-  await h.page.locator('#g-success-btn').click();
   await expect(h.page.locator('#gate')).toBeHidden();
   await expect(h.page.locator('.sheet.on')).toHaveCount(0);
   await expect.poll(() => h.page.evaluate(() => [...document.querySelectorAll('.dot')].findIndex((d) => d.getAttribute('aria-current') === 'true'))).toBe(0);
@@ -217,27 +185,27 @@ test('OG5b verify from the welcome chip lands on the welcome chapter, the contac
 });
 
 /* ---------- 6. farewell, expiry, staff unchanged ---------- */
-test('OG6 an expired stay still shows the farewell, a staff device is not gated, and sign-out of a guest returns to the open guide', async ({ browser }) => {
-  const h = await newPage(browser);
+test('OG6 an expired stay still shows the farewell, a staff device is not gated, and sign-out of a guest returns to the name page', async ({ browser }) => {
+  const h = await newPage(browser, { gate: false });
   await seed(h.context, stay({ ci: addDays(TODAY, -9), co: addDays(TODAY, -6), token: TOK_GUEST }));
   await ready(h.page);
   await expect(h.page.locator('#farewell-page')).toBeVisible();
   await expect(h.page.locator('#vchip')).toBeHidden();
   await clean(h);
-  const g = await newPage(browser);
+  const g = await newPage(browser, { gate: false });
   await seed(g.context, stay({ ci: TODAY, co: addDays(TODAY, 2), token: TOK_GUEST }));
   await ready(g.page);
   await expect(g.page.locator('#wifilock')).toContainText(WIFI.pass);
   await g.page.evaluate(() => document.querySelector('#signout').click());
-  await expect(g.page.locator('#gate')).toBeHidden();
-  await expect(g.page.locator('#vchip')).toBeVisible();
+  await expect(g.page.locator('#g-name')).toBeVisible(); // D-471: sign-out returns to the name page
   await expect(g.page.locator('#wifilock .locked')).toHaveCount(1);
   await clean(g);
 });
 
 /* ---------- 7. nearby, dining, deep link, install prompt, offline start without a gate ---------- */
 test('OG7 Nearby and dining open from the first screen, a chapter deep link works, an install prompt event is harmless', async ({ browser }) => {
-  const h = await newPage(browser);
+  const h = await newPage(browser, { gate: false });
+  await seed(h.context, PASS_PHONE);
   await h.page.goto(URL_ROOT + '#city', { waitUntil: 'load' });
   await expect(h.page.locator('#gate')).toBeHidden();
   await expect.poll(() => h.page.evaluate(() => [...document.querySelectorAll('.dot')].findIndex((d) => d.getAttribute('aria-current') === 'true'))).toBe(2);
@@ -252,8 +220,8 @@ test('OG7 Nearby and dining open from the first screen, a chapter deep link work
   await clean(h);
 });
 
-test('OG7b offline start: the service worker serves the guide to a first-time visitor with no gate', async ({ browser }) => {
-  const h = await newPage(browser);
+test('OG7b offline start: the service worker serves the name page to a first-time visitor', async ({ browser }) => {
+  const h = await newPage(browser, { gate: false });
   await h.page.goto(SW_URL, { waitUntil: 'load' });
   await expect.poll(() => h.page.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); return !!(r && r.active && r.active.state === 'activated'); }), { timeout: 20000 }).toBe(true);
   await h.page.reload({ waitUntil: 'load' });
@@ -261,15 +229,16 @@ test('OG7b offline start: the service worker serves the guide to a first-time vi
   await h.page.waitForTimeout(500);
   await h.context.setOffline(true);
   await h.page.reload({ waitUntil: 'load' });
-  await expect(h.page.locator('#gate')).toBeHidden();
-  await expect(h.page.locator('#vchip')).toBeVisible();
+  await expect(h.page.locator('#gate')).toBeVisible();
+  await expect(h.page.locator('#gn')).toBeVisible();
   await expect(h.page.locator('#wifilock .locked')).toHaveCount(1);
   await clean(h);
 });
 
 /* ---------- 8. events ---------- */
 test('OG8 nothing is sent before first paint or in the first seconds; then one valid batch on hide, with no token before sign-in', async ({ browser }) => {
-  const h = await newPage(browser);
+  const h = await newPage(browser, { gate: false });
+  await seed(h.context, PASS_PHONE);
   await allowEvents(h.context);
   const batches = recordBatches(h.mock);
   await ready(h.page);
@@ -291,7 +260,7 @@ test('OG8 nothing is sent before first paint or in the first seconds; then one v
 });
 
 test('OG8b ?s=qr gives src qr', async ({ browser }) => {
-  const h = await newPage(browser);
+  const h = await newPage(browser, { gate: false });
   await allowEvents(h.context);
   const batches = recordBatches(h.mock);
   await h.page.goto(URL_ROOT + '?s=qr', { waitUntil: 'load' });
@@ -302,7 +271,8 @@ test('OG8b ?s=qr gives src qr', async ({ browser }) => {
 });
 
 test('OG8c the 30 second tick sends one batch of at most 20; taps, chapters, copy, calls and links carry the agreed names and targets', async ({ browser }) => {
-  const h = await newPage(browser);
+  const h = await newPage(browser, { gate: false });
+  await seed(h.context, PASS_PHONE);
   await allowEvents(h.context);
   const batches = recordBatches(h.mock);
   await ready(h.page);
@@ -332,7 +302,7 @@ test('OG8c the 30 second tick sends one batch of at most 20; taps, chapters, cop
 });
 
 test('OG8c2 only the password copy of a signed-in guest is wifi_copy', async ({ browser }) => {
-  const h = await newPage(browser);
+  const h = await newPage(browser, { gate: false });
   await allowEvents(h.context);
   await seed(h.context, stay({ ci: TODAY, co: addDays(TODAY, 2), token: TOK_GUEST }));
   const batches = recordBatches(h.mock);
@@ -346,74 +316,60 @@ test('OG8c2 only the password copy of a signed-in guest is wifi_copy', async ({ 
   await clean(h);
 });
 
-test('OG8d verify events: start, fail (date, initial), ok with the token; events from before sign-in never carry the token; no name or date in any payload', async ({ browser }) => {
-  const h = await newPage(browser);
+test('OG8d name sign-in events: guide_open and verify_start before sign-in carry no token, verify_ok carries it, no name or date in any payload (was: date + letter fail and ok events, removed in D-471)', async ({ browser }) => {
+  const h = await newPage(browser, { gate: false });
   await allowEvents(h.context);
   const batches = recordBatches(h.mock);
   await ready(h.page);
-  await h.page.locator('#vchip').click();
-  await tryDate(h.page, addDays(TODAY, -40));
-  await h.page.locator('#g-fail1').waitFor({ state: 'visible' });
-  await h.page.locator('#g-retry').click();
-  await h.page.locator('#gdate').fill(TODAY);
-  await h.page.locator('#g-initial').waitFor({ state: 'visible' });
-  await h.page.locator('#ginit').fill('Z'); // wrong letter
-  await h.page.locator('#g-open').click();
-  await h.page.locator('#g-guestonly').waitFor({ state: 'visible' }); // second failed try
-  await h.page.locator('#g-retry2').click();
-  await h.page.clock.fastForward(3000); // the date field ignores the same date re-entered within 2.5 s
-  await h.page.evaluate(() => { document.querySelector('#gdate').value = ''; });
   await guestGate(h.page);
-  await h.page.locator('#g-success-btn').waitFor({ state: 'visible' });
-  await hideAndShow(h.page); // flush what is queued so far (success screen is up, verified, token stored)
+  await expect(h.page.locator('#gate')).toBeHidden();
+  await hideAndShow(h.page);
   await expect.poll(() => allEvents(batches).some((e) => e.name === 'verify_ok')).toBe(true);
   expect(batches.flatMap(problems)).toEqual([]);
   const ev = allEvents(batches);
   const of = (n) => ev.filter((e) => e.name === n);
   expect(of('verify_start')).toHaveLength(1);
   expect(of('verify_start')[0].meta).toEqual({ from: 'gate' });
-  expect(of('verify_fail').map((e) => e.meta)).toEqual([{ result: 'date', n: 1 }, { result: 'date', n: 2 }]);
-  expect(of('verify_ok')[0].meta).toEqual({ method: 'gate' });
+  expect(of('verify_fail')).toHaveLength(0);
+  expect(of('verify_ok')).toHaveLength(1);
   const tokenBatches = batches.filter((b) => b.p_token);
-  expect(tokenBatches.every((b) => b.p_token === TOK_GUEST)).toBe(true);
+  expect(tokenBatches.every((b) => b.p_token === TOK_NAME)).toBe(true);
   expect(tokenBatches.flatMap((b) => b.p_events.map((e) => e.name))).toEqual(expect.arrayContaining(['verify_ok']));
-  expect(batches.filter((b) => !b.p_token).flatMap((b) => b.p_events.map((e) => e.name))).toEqual(expect.arrayContaining(['guide_open', 'browse_guest', 'verify_start', 'verify_fail']));
+  expect(batches.filter((b) => !b.p_token).flatMap((b) => b.p_events.map((e) => e.name))).toEqual(expect.arrayContaining(['guide_open', 'verify_start']));
   const wire = JSON.stringify(batches.map((b) => ({ ...b, p_events: b.p_events.map(({ at, ...e }) => e) }))); // "at" is the send time, not a stay date
-  expect(wire, 'no stay date, name, or letter on the wire').not.toMatch(new RegExp(`${TODAY}|Maria|Santos|"Z"|"M"`));
+  expect(wire, 'no stay date, name or pass on the wire').not.toMatch(new RegExp(`${TODAY}|Maria|Santos|${PASS}`));
   await clean(h);
 });
 
 test('OG8d2 sign in, then hide: one token group per request, never two requests at once, nothing lost', async ({ browser }) => {
-  const h = await newPage(browser);
+  const h = await newPage(browser, { gate: false });
   await allowEvents(h.context);
   const batches = []; let live = 0, peak = 0;
   h.mock.set('guide_track_v1', async (b) => { live++; peak = Math.max(peak, live); batches.push(b); await new Promise((r) => setTimeout(r, 400)); live--; return { json: { ok: true, stored: (b.p_events || []).length } }; });
   await ready(h.page);
-  await h.page.locator('#vchip').click();
   await guestGate(h.page);
-  await h.page.locator('#g-success-btn').waitFor({ state: 'visible' });
+  await expect(h.page.locator('#gate')).toBeHidden();
   await hideAndShow(h.page); // tokenless events (open, start) and the verify_ok that carries the token are both queued
   await expect.poll(() => allEvents(batches).some((e) => e.name === 'verify_ok'), { timeout: 8000 }).toBe(true);
   await expect.poll(() => live).toBe(0);
   expect(batches.length, 'the two token groups went out as two requests').toBeGreaterThanOrEqual(2);
   expect(peak, 'never two requests in flight at once').toBe(1);
-  expect(batches.every((b) => new Set(b.p_events.map((e) => e.name)).size > 0 && (b.p_token === null || b.p_token === TOK_GUEST))).toBe(true);
+  expect(batches.every((b) => new Set(b.p_events.map((e) => e.name)).size > 0 && (b.p_token === null || b.p_token === TOK_NAME))).toBe(true);
   expect(batches.filter((b) => b.p_token).flatMap((b) => b.p_events.map((e) => e.name))).toContain('verify_ok');
   expect(batches.filter((b) => !b.p_token).flatMap((b) => b.p_events.map((e) => e.name))).toEqual(expect.arrayContaining(['guide_open', 'verify_start']));
   await clean(h);
 });
 
 test('OG8d3 a send that is never answered does not block the next one, and its batch is not sent twice', async ({ browser }) => {
-  const h = await newPage(browser);
+  const h = await newPage(browser, { gate: false });
   await allowEvents(h.context);
   const batches = []; let n = 0;
   h.mock.set('guide_track_v1', async (b) => { batches.push(b); if (++n === 1) await new Promise((r) => setTimeout(r, 60000)); return { json: { ok: true, stored: (b.p_events || []).length } }; });
   await ready(h.page);
   await hideAndShow(h.page); // first batch: never answered
   await expect.poll(() => batches.length).toBe(1);
-  await h.page.locator('#vchip').click();
   await guestGate(h.page);
-  await h.page.locator('#g-success-btn').waitFor({ state: 'visible' });
+  await expect(h.page.locator('#gate')).toBeHidden();
   await hideAndShow(h.page);
   expect(batches.length, 'still waiting on the first').toBe(1);
   await h.page.clock.runFor(11000).catch(() => {});
@@ -422,14 +378,15 @@ test('OG8d3 a send that is never answered does not block the next one, and its b
 });
 
 test('OG8e lock card tap names its target and marks the verify start as from lock', async ({ browser }) => {
-  const h = await newPage(browser);
+  const h = await newPage(browser, { gate: false });
+  await seed(h.context, PASS_PHONE);
   await allowEvents(h.context);
   const batches = recordBatches(h.mock);
   await ready(h.page);
   await openSheet(h.page, 'wifi');
   await h.page.locator('#wifilock .locked [data-open="verify"]').click();
-  await h.page.locator('#gdate').fill(TODAY);
-  await h.page.locator('#g-initial').waitFor({ state: 'visible' });
+  await h.page.locator('#g-name').waitFor({ state: 'visible' });
+  await h.page.locator('#gn').fill('Maria'); await h.page.locator('#g-name-go').click(); // the verify start is recorded when the name is sent
   await hideAndShow(h.page);
   await expect.poll(() => allEvents(batches).some((e) => e.name === 'verify_start')).toBe(true);
   const ev = allEvents(batches);
@@ -439,7 +396,7 @@ test('OG8e lock card tap names its target and marks the verify start as from loc
 });
 
 test('OG8f caps: at most 60 events per device per day, 20 per batch, however many taps', async ({ browser }) => {
-  const h = await newPage(browser);
+  const h = await newPage(browser, { gate: false });
   await allowEvents(h.context);
   const batches = recordBatches(h.mock);
   await ready(h.page);
@@ -459,7 +416,8 @@ test('OG8f caps: at most 60 events per device per day, 20 per batch, however man
 });
 
 test('OG8g section time is sent only for 3 s or more, as whole seconds', async ({ browser }) => {
-  const h = await newPage(browser);
+  const h = await newPage(browser, { gate: false });
+  await seed(h.context, PASS_PHONE);
   await allowEvents(h.context);
   const batches = recordBatches(h.mock);
   await ready(h.page);
@@ -478,7 +436,8 @@ test('OG8g section time is sent only for 3 s or more, as whole seconds', async (
 });
 
 test('OG8h a failing send is silent and cheap: the page keeps working and shows no error', async ({ browser }) => {
-  const h = await newPage(browser);
+  const h = await newPage(browser, { gate: false });
+  await seed(h.context, PASS_PHONE);
   await allowEvents(h.context);
   h.mock.set('guide_track_v1', () => 'abort');
   await ready(h.page);
@@ -492,7 +451,7 @@ test('OG8h a failing send is silent and cheap: the page keeps working and shows 
 });
 
 test('OG8i after 30 minutes away a second guide_open is queued', async ({ browser }) => {
-  const h = await newPage(browser);
+  const h = await newPage(browser, { gate: false });
   await allowEvents(h.context);
   const batches = recordBatches(h.mock);
   await ready(h.page);
@@ -515,13 +474,13 @@ async function hitsAfterHide(h) {
   return h.mock.callsOf('guide_track_v1').length;
 }
 test('OG9a localhost: nothing is sent (no overrides)', async ({ browser }) => {
-  const h = await newPage(browser);
+  const h = await newPage(browser, { gate: false });
   recordBatches(h.mock);
   expect(await hitsAfterHide(h)).toBe(0);
   await clean(h);
 });
 test('OG9b an automated browser: nothing is sent, even off localhost (host override only)', async ({ browser }) => {
-  const h = await newPage(browser);
+  const h = await newPage(browser, { gate: false });
   await allowEvents(h.context, { host: true, webdriver: false });
   recordBatches(h.mock);
   expect(await h.page.evaluate(() => navigator.webdriver)).toBe(true);
@@ -529,7 +488,7 @@ test('OG9b an automated browser: nothing is sent, even off localhost (host overr
   await clean(h);
 });
 test('OG9c ?notrack=1 sets a sticky flag: nothing now, nothing on the next visit without the parameter', async ({ browser }) => {
-  const h = await newPage(browser);
+  const h = await newPage(browser, { gate: false });
   await allowEvents(h.context);
   recordBatches(h.mock);
   await h.page.goto(URL_ROOT + '?notrack=1', { waitUntil: 'load' });
@@ -542,7 +501,7 @@ test('OG9c ?notrack=1 sets a sticky flag: nothing now, nothing on the next visit
   await clean(h);
 });
 test('OG9d staff mode: nothing is sent', async ({ browser }) => {
-  const h = await newPage(browser);
+  const h = await newPage(browser, { gate: false });
   await allowEvents(h.context);
   await seed(h.context, { ch_v2_isAdmin: 'true', ch_v2_verified: 'true', ch_v2_guestName: JSON.stringify('Staff'), ch_v2_token: JSON.stringify('tok-staff-1') });
   recordBatches(h.mock);
@@ -551,12 +510,11 @@ test('OG9d staff mode: nothing is sent', async ({ browser }) => {
   await clean(h);
 });
 test('OG9e a staff sign-in empties what was queued and the flag survives sign-out', async ({ browser }) => {
-  const h = await newPage(browser);
+  const h = await newPage(browser, { gate: false });
   await allowEvents(h.context);
   const batches = recordBatches(h.mock);
   await ready(h.page);
-  await h.page.locator('#vchip').click();
-  await h.page.locator('#g-admin-link').click();
+  await h.page.locator('#g-admin-link').click(); // the name page is already up
   await h.page.locator('#gpw').fill('4242');
   await h.page.locator('#g-pw-go').click();
   await h.page.locator('#gids [data-aid]').first().waitFor({ state: 'visible' });
@@ -570,8 +528,8 @@ test('OG9e a staff sign-in empties what was queued and the flag survives sign-ou
   await h.page.evaluate(() => document.querySelector('#signout').click());
   expect(await h.page.evaluate(() => localStorage.getItem('ch_v2_isAdmin'))).toBeNull();
   expect(await ls(h.page, 'cg_staffdev'), 'flag survives sign-out').toBe('1');
-  await h.page.locator('#vchip').click();
-  await h.page.locator('#gdate').fill(TODAY);
+  await h.page.locator('#g-name').waitFor({ state: 'visible' });
+  await h.page.locator('#gn').fill('Maria');
   await hideAndShow(h.page);
   await h.page.reload();
   await ready(h.page);
@@ -582,7 +540,7 @@ test('OG9e a staff sign-in empties what was queued and the flag survives sign-ou
   await clean(h);
 });
 test('OG9f positive control: with the overrides and no exclusion the same steps send events', async ({ browser }) => {
-  const h = await newPage(browser);
+  const h = await newPage(browser, { gate: false });
   await allowEvents(h.context);
   recordBatches(h.mock);
   expect(await hitsAfterHide(h)).toBeGreaterThan(0);
@@ -592,20 +550,13 @@ test('OG9f positive control: with the overrides and no exclusion the same steps 
 /* ---------- 10. layout: 375 and 320 ---------- */
 for (const [w, hgt] of [[375, 667], [320, 568]]) {
   test(`OG10 ${w}px: no sideways scroll, new controls clear and at least 44 px, no console errors`, async ({ browser }) => {
-    const h = await newPage(browser, { width: w, height: hgt });
+    const h = await newPage(browser, { gate: false, width: w, height: hgt });
+    await seed(h.context, PASS_PHONE);
     await ready(h.page);
     await h.page.waitForTimeout(600);
     const scroll = await h.page.evaluate(() => ({ doc: document.documentElement.scrollWidth - document.documentElement.clientWidth, body: document.body.scrollWidth - document.body.clientWidth, book: document.querySelector('#book').scrollWidth % document.querySelector('#book').clientWidth }));
     expect(scroll.doc).toBeLessThanOrEqual(0);
     expect(scroll.body).toBeLessThanOrEqual(0);
-    const chip = h.page.locator('#vchip');
-    await chip.scrollIntoViewIfNeeded();
-    const box = await chip.boundingBox();
-    expect(box.height).toBeGreaterThanOrEqual(44);
-    expect(box.x).toBeGreaterThanOrEqual(0);
-    expect(box.x + box.width).toBeLessThanOrEqual(w);
-    const hit = await h.page.evaluate(() => { const r = document.querySelector('#vchip').getBoundingClientRect(); const pts = [[.1, .5], [.5, .5], [.9, .5], [.5, .15], [.5, .85]]; return pts.map(([fx, fy]) => { const el = document.elementFromPoint(r.left + r.width * fx, r.top + r.height * fy); return !!el && !!el.closest('#vchip'); }); });
-    expect(hit, 'every probe point lands on the chip').toEqual([true, true, true, true, true]);
     await shot(h.page, `open-welcome-${w}.png`);
     // lock cards, contact tile and the gate's Keep browsing
     await openSheet(h.page, 'wifi');
@@ -625,9 +576,10 @@ for (const [w, hgt] of [[375, 667], [320, 568]]) {
     expect(tile.x + tile.width).toBeLessThanOrEqual(w);
     await shot(h.page, `open-contact-${w}.png`);
     await h.page.evaluate(() => document.querySelector('.sheet.on [data-close]').click());
-    await h.page.locator('#vchip').click();
+    await openSheet(h.page, 'wifi');
+    await h.page.locator('#wifilock .locked [data-open="verify"]').click(); // the lock card opens the name page
     await expect(h.page.locator('#gate')).toBeVisible();
-    expect((await h.page.locator('#g-guide-back').boundingBox()).height).toBeGreaterThanOrEqual(43.99); // sub-pixel rounding at 320 px
+    expect((await h.page.locator('#g-name-go').boundingBox()).height).toBeGreaterThanOrEqual(43.99); // sub-pixel rounding at 320 px
     const gscroll = await h.page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(gscroll).toBeLessThanOrEqual(0);
     await shot(h.page, `open-gate-${w}.png`);
