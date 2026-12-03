@@ -14,6 +14,10 @@ export const addDays = (d, n) => { const [y, m, dd] = d.split('-').map(Number); 
 export const WIFI = { ssid: 'TestNet-5G', pass: 'Zx9-mock-PW-4471' };
 export const TOK_GUEST = 'tok-guest-1';
 export const TOK_STAFF = 'tok-staff-1';
+export const TOK_NAME = 'tok-name-1';
+export const PASS = 'a1'.repeat(32); // 64 hex, invented
+/** The server answer for a name that matches a live booking (invented guest). */
+export const nameStay = (o = {}) => ({ ok: true, state: 'active', token: TOK_NAME, pass: PASS, first_name: 'Maria', checkin_date: addDays(TODAY, -1), checkout_date: addDays(TODAY, 2), checkin_time: '14:00', checkout_time: '12:00', nights: 3, ...o });
 
 const json = (j, status = 200) => ({ status, json: j });
 export function defaults() {
@@ -30,7 +34,9 @@ export function defaults() {
       if (b.p_checkin_date < addDays(TODAY, -3) || String(b.p_initial || '').toUpperCase() !== 'M') return json({ ok: false, reason: 'no_match' });
       return json({ ok: true, token: TOK_GUEST, thread_id: 't1', channel: 'airbnb', guest_label: 'Maria', checkin_date: b.p_checkin_date, checkout_date: addDays(b.p_checkin_date, 2) });
     },
-    guide_secrets_v1: (b) => (b.p_token === TOK_GUEST || b.p_token === TOK_STAFF)
+    guide_name_v1: (b) => (/^maria/i.test(String(b.p_name || '').trim()) ? json(nameStay()) : json({ ok: true, state: 'guest', pass: PASS })),
+    guide_name_check_v1: () => json({ ok: true, state: 'guest' }),
+    guide_secrets_v1: (b) => (b.p_token === TOK_GUEST || b.p_token === TOK_NAME || b.p_token === TOK_STAFF)
       ? json({ ok: true, kind: b.p_token === TOK_STAFF ? 'staff' : 'guest', wifi_ssid: WIFI.ssid, wifi_password: WIFI.pass, onground_name: 'Demo host', onground_phone: '+639170000000' })
       : json({ ok: false }),
     guide_staff_session_v1: (b) => (b.p_code === '4242' ? json({ ok: true, users: ['Lloyd', 'Marifel', 'Honey', 'Others'], token: TOK_STAFF }) : json({ ok: false })),
@@ -92,7 +98,7 @@ export const stay = ({ name = 'Maria', ci, co, token, firstMs, extra = {} }) => 
 });
 
 /** A page in Manila time with a fixed starting clock (time still flows). */
-export async function newPage(browser, { at = NOW_ISO, width = 390, height = 844, colorScheme = 'light', wx = true, codeFirst = false } = {}) {
+export async function newPage(browser, { at = NOW_ISO, width = 390, height = 844, colorScheme = 'light', wx = true, codeFirst = false, gate = true } = {}) {
   const context = await browser.newContext({ timezoneId: 'Asia/Manila', locale: 'en-US', viewport: { width, height }, colorScheme });
   const mock = await installMocks(context);
   if (!wx) mock.set('weather-proxy', () => 'abort');
@@ -101,8 +107,8 @@ export async function newPage(browser, { at = NOW_ISO, width = 390, height = 844
   const consoleErrors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
-  // the gate opens on the booking-code box. Older specs that only need a signed-in guest step over it to the date way by default. Specs that test behaviour (return to a sheet, Escape, focus, retries) pass codeFirst and take the code box or the date link by an explicit tap.
-  if (!codeFirst) await page.addLocatorHandler(page.locator('#g-code'), async () => { await page.locator('#g-code-date').click(); });
+  // the gate opens on the name page. Specs that only need a signed-in guest step over it with the mocked name "Maria"; specs that test the gate itself pass gate:false (or codeFirst).
+  if (gate && !codeFirst) await page.addLocatorHandler(page.locator('#g-name'), async () => { await page.locator('#gn').fill('Maria'); await page.locator('#g-name-go').click(); });
   if (at) await page.clock.install({ time: new Date(at) });
   return { context, page, mock, errors, consoleErrors };
 }
@@ -118,20 +124,8 @@ export async function openGate(page) {
   if (!(await page.locator('#gate').isVisible())) await page.locator('#vchip').click();
 }
 
-/** Drive the real guest gate: date, initial, open. */
-export async function guestGate(page, { date = TODAY, initial = 'M' } = {}) {
-  // the guide opens first now: a visitor reaches the date step through the welcome chip (or a lock card)
-  if (!(await page.locator('#gate').isVisible())) await page.locator('#vchip').click();
-  await page.locator('#gdate').fill(date);
-  await page.locator('#g-initial').waitFor({ state: 'visible' });
-  await page.locator('#ginit').fill(initial);
-  await page.locator('#g-open').click();
-}
-
-/** A failed date + letter try (the date alone asks nothing of the server any more). */
-export async function tryDate(page, date, initial = 'Z') {
-  await page.locator('#gdate').fill(date);
-  await page.locator('#g-initial').waitFor({ state: 'visible' });
-  await page.locator('#ginit').fill(initial);
-  await page.locator('#g-open').click();
+/** Drive the real name page. Works with or without the auto-handler in newPage (it uses evaluate, so no action hands control to the handler). */
+export async function guestGate(page, { name = 'Maria' } = {}) {
+  await page.waitForFunction(() => { const g = document.querySelector('#gate'); return g && !g.hidden && !document.querySelector('#g-name').hidden; });
+  await page.evaluate((n) => { document.querySelector('#gn').value = n; document.querySelector('#g-name-go').click(); }, name);
 }

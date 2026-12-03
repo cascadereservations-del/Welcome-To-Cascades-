@@ -10,13 +10,15 @@ const MIN = 6e4;
 const active = (o = {}) => ({ json: { ok: true, state: 'active', token: TOK_GUEST, first_name: 'Sample', checkin_date: TODAY, checkout_date: addDays(TODAY, 2), checkin_time: '14:00', checkout_time: '11:00', nights: 2, secrets_from: addDays(TODAY, -3), ...o } });
 const codeCalls = (h) => h.mock.callsOf('guide_code_v1');
 const withCode = async (browser, handler, opts = {}) => {
-  const h = await newPage(browser, { codeFirst: true, ...opts });
+  const h = await newPage(browser, { gate: false, ...opts });
   h.mock.set('guide_code_v1', handler || (() => active()));
   h.reqs = [];
   h.page.on('request', (r) => h.reqs.push({ url: r.url(), body: r.postData() || '', method: r.method() }));
   return h;
 };
-const openBox = async (page) => { await page.locator('#vchip').click(); await page.locator('#g-code').waitFor({ state: 'visible' }); };
+/* the code box is no longer a first screen (D-471): it opens when a code pasted in the name box, or a #HM link, is refused. openBox drives that route and leaves the box on show; the handler given to withCode must refuse. */
+const nameBox = async (page, t) => { await page.locator('#gn').fill(t); await page.locator('#g-name-go').click(); };
+const openBox = async (page) => { await nameBox(page, CODE); await page.locator('#g-code').waitFor({ state: 'visible' }); };
 const noCodeElsewhere = (h) => {
   for (const r of h.reqs) {
     if (r.url.includes('/rpc/guide_code_v1')) continue;
@@ -80,29 +82,32 @@ test('K3 bad, foreign and malformed hash codes: stripped, the box opens with a p
   }
 });
 
-test('K3 paste box: a code, text holding exactly one code; zero or two codes never call the server', async ({ browser }) => {
+test('K3 paste in the name box: a code, text holding exactly one code goes to guide_code_v1 only; two codes ask for one; no code is a name and never a code call', async ({ browser }) => {
   const h = await withCode(browser);
-  await ready(h.page); await openBox(h.page);
+  await ready(h.page);
   await shot(h.page, 'k3-box-390');
-  const go = async (t) => { await h.page.locator('#gcode').fill(t); await h.page.locator('#g-code-go').click(); };
-  await go('nothing here'); await expect(h.page.locator('#gcodeerr')).toContainText('find a booking code');
-  await go(`${CODE} and also ${CODE2}`); await expect(h.page.locator('#gcodeerr')).toContainText('more than one');
-  await go('XHM00000000 HM0000000'); await expect(h.page.locator('#gcodeerr')).toContainText('find a booking code');
+  await nameBox(h.page, `${CODE} and also ${CODE2}`); await expect(h.page.locator('#gnerr')).toContainText('more than one');
   expect(codeCalls(h)).toHaveLength(0);
-  await go(`Confirmation code:\n${CODE.toLowerCase()}.\nSee you soon`);
-  await expect(h.page.locator('#greet')).toContainText('Sample');
-  expect(codeCalls(h)).toHaveLength(1);
-  expect(codeCalls(h)[0].body.p_code).toBe(CODE);
-  noCodeElsewhere(h);
-  await h.context.close();
+  expect(h.mock.callsOf('guide_name_v1')).toHaveLength(0);
+  await nameBox(h.page, 'XHM00000000 HM0000000'); // not codes (one letter in front, one digit short): read as a name, so the name call is the only call
+  await expect.poll(() => h.mock.callsOf('guide_name_v1').length).toBe(1);
+  expect(codeCalls(h)).toHaveLength(0);
+  const h2 = await withCode(browser);
+  await ready(h2.page);
+  await nameBox(h2.page, `Confirmation code:\n${CODE.toLowerCase()}.\nSee you soon`);
+  await expect(h2.page.locator('#greet')).toContainText('Sample');
+  expect(codeCalls(h2)).toHaveLength(1);
+  expect(codeCalls(h2)[0].body.p_code).toBe(CODE);
+  expect(h2.mock.callsOf('guide_name_v1'), 'a code never goes to the name call').toHaveLength(0);
+  noCodeElsewhere(h2);
+  await h.context.close(); await h2.context.close();
 });
 
 test('K3 refusals: not found, rate limit, busy each show their own plain message; the box stays usable', async ({ browser }) => {
   const cases = [[{ ok: false, outcome: 'not_found' }, "couldn't find that code"], [{ ok: false, outcome: 'slow_down' }, 'Too many tries'], [{ ok: false, outcome: 'busy' }, 'Many phones']];
   for (const [res, text] of cases) {
     const h = await withCode(browser, () => ({ json: res }));
-    await ready(h.page); await openBox(h.page);
-    await h.page.locator('#gcode').fill(CODE); await h.page.locator('#g-code-go').click();
+    await ready(h.page); await nameBox(h.page, CODE); // a refused code opens the code box with the reason
     await expect(h.page.locator('#g-code')).toBeVisible();
     await expect(h.page.locator('#gcodeerr')).toContainText(text);
     if (res.outcome === 'slow_down') await shot(h.page, 'k3-slow-down-390');
@@ -173,7 +178,7 @@ test('K3 no first name: asks what to call you, then opens', async ({ browser }) 
   await h.context.close();
 });
 
-test('K3 guide_code_v1 missing (404) or offline: soft failure, guide still usable, date + letter works', async ({ browser }) => {
+test('K3 guide_code_v1 missing (404) or offline: soft failure, the code box says so, the guide stays usable, nothing stored (the date + letter way out was removed in D-471)', async ({ browser }) => {
   for (const handler of [null, () => 'abort']) {
     const h = await withCode(browser, handler);
     if (!handler) delete h.mock.h.guide_code_v1;
@@ -181,13 +186,10 @@ test('K3 guide_code_v1 missing (404) or offline: soft failure, guide still usabl
     await expect(h.page.locator('#g-code')).toBeVisible();
     await expect(h.page.locator('#gcodeerr')).toContainText("couldn't check your code");
     expect(h.page.url()).not.toMatch(/HM0/i);
-    await h.page.locator('#g-code-date').click();
-    await h.page.locator('#gdate').fill(TODAY);
-    await h.page.locator('#ginit').fill('M');
-    await h.page.locator('#g-open').click();
-    await expect(h.page.locator('#g-success')).toBeVisible();
+    for (const gone of ['#gdate', '#ginit', '#g-code-date']) await expect(h.page.locator(gone)).toHaveCount(0);
     expect(h.mock.callsOf('verify_booking')).toHaveLength(0);
-    expect(h.mock.callsOf('guide_session_v1')).toHaveLength(1);
+    expect(h.mock.callsOf('guide_session_v1')).toHaveLength(0);
+    expect(await ls(h.page, 'ch_v2_token')).toBeNull();
     expect(h.errors).toEqual([]);
     await h.context.close();
   }
@@ -205,36 +207,9 @@ test('K3 offline then online: the pending code is checked once the phone is back
   await h.context.close();
 });
 
-test('K3 date + letter fallback: only guide_session_v1, wrong letter and too early handled, no date-only check', async ({ browser }) => {
-  const h = await withCode(browser);
-  h.mock.set('guide_session_v1', (b) => (b.p_initial.toUpperCase() === 'M' ? { json: { ok: true, token: TOK_GUEST, thread_id: 't', channel: 'airbnb', guest_label: 'Maria', checkin_date: b.p_checkin_date, checkout_date: addDays(TODAY, 2) } } : { json: { ok: false, reason: 'no_match' } }));
-  await ready(h.page); await openBox(h.page);
-  await h.page.locator('#g-code-date').click();
-  await h.page.locator('#gdate').fill(TODAY);
-  await h.page.locator('#g-initial').waitFor({ state: 'visible' });
-  expect(h.mock.calls.filter((c) => c.fn !== 'weather-proxy' && c.fn !== 'guide_track_v1')).toHaveLength(0);
-  await h.page.locator('#ginit').fill('Z'); await h.page.locator('#g-open').click();
-  await expect(h.page.locator('#g-fail1')).toBeVisible();
-  await h.page.locator('#g-retry').click();
-  await h.page.locator('#gdate').fill(TODAY);
-  await h.page.locator('#ginit').fill('M'); await h.page.locator('#g-open').click();
-  await expect(h.page.locator('#g-success')).toContainText('Maria');
-  expect(h.mock.callsOf('verify_booking')).toHaveLength(0);
-  expect(h.mock.callsOf('guide_session_v1')).toHaveLength(2);
-  expect(await ls(h.page, 'ch_v2_token')).toContain(TOK_GUEST);
-  await h.context.close();
-});
+/* 'K3 date + letter fallback' retired in D-471 (the date + letter way was removed from the page). Equivalent protection: the 404/offline test above asserts no date field, no guide_session_v1 and no verify_booking call; name-gate.spec NG1 asserts the name page has no date or letter field. */
 
-test('K3 date + letter too early: plain message, no sign-in', async ({ browser }) => {
-  const h = await withCode(browser);
-  h.mock.set('guide_session_v1', () => ({ json: { ok: false, reason: 'too_early', opens_on: addDays(TODAY, 4) } }));
-  await ready(h.page); await openBox(h.page);
-  await h.page.locator('#g-code-date').click();
-  await h.page.locator('#gdate').fill(addDays(TODAY, 7));
-  await h.page.locator('#ginit').fill('M'); await h.page.locator('#g-open').click();
-  await expect(h.page.locator('#g-fail1')).toContainText('3 days before');
-  await h.context.close();
-});
+/* 'K3 date + letter too early' retired in D-471 together with the date step. The code route's own too-early answer stays covered by 'K3 not yet' (welcome card, quiet retry every 10 minutes). */
 
 test('K3 another stay already signed in is replaced by the new code', async ({ browser }) => {
   const h = await withCode(browser, () => active({ first_name: 'Newname' }));
@@ -248,8 +223,8 @@ test('K3 another stay already signed in is replaced by the new code', async ({ b
 test('K3 stranger and offline mode are unchanged: lock cards say Open my stay; a signed-in stay still opens offline', async ({ browser }) => {
   const h = await withCode(browser);
   await ready(h.page);
-  await expect(h.page.locator('#wifilock .locked')).toContainText('Open the link in your booking message');
-  await expect(h.page.locator('#wifilock .locked button')).toContainText('Open my stay');
+  await expect(h.page.locator('#gate')).toBeVisible(); // a stranger meets the name page first (D-471); no code call is made
+  await expect(h.page.locator('#gn')).toBeVisible();
   expect(codeCalls(h)).toHaveLength(0);
   await h.context.close();
   const o = await withCode(browser);
@@ -282,9 +257,10 @@ test('K3 check-out day reconcile (S3.1): date-only verify_booking; a 429 or any 
 });
 
 for (const w of [320, 375]) {
-  test(`K3 layout at ${w} px: box, not-yet and fail steps have no overflow and taps of 44 px`, async ({ browser }) => {
-    const h = await withCode(browser, () => ({ json: { ok: true, state: 'not_yet' } }), { width: w, height: 700 });
-    await ready(h.page); await openBox(h.page);
+  test(`K3 layout at ${w} px: box and not-yet steps have no overflow and taps of 44 px`, async ({ browser }) => {
+    let refuse = true;
+    const h = await withCode(browser, () => (refuse ? { json: { ok: false, outcome: 'not_found' } } : { json: { ok: true, state: 'not_yet' } }), { width: w, height: 700 });
+    await ready(h.page); await openBox(h.page); refuse = false;
     const check = async (sel) => {
       const m = await h.page.evaluate((s) => {
         const root = document.querySelector(s); const gate = document.querySelector('#gate');
@@ -297,7 +273,6 @@ for (const w of [320, 375]) {
     await h.page.locator('#gcode').fill(CODE); await h.page.locator('#g-code-go').click();
     await h.page.locator('#g-notyet').waitFor({ state: 'visible' }); await check('#g-notyet'); await shot(h.page, `k3-notyet-${w}`);
     await h.page.locator('#g-notyet-btn').click();
-    await h.page.locator('#vchip').click().catch(() => {});
     await h.context.close();
   });
 }

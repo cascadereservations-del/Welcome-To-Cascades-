@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
-import { NOW_ISO, NOW_MS, TODAY, WX, WIFI, TOK_GUEST, TOK_STAFF, URL_ROOT, addDays, newPage, ready, seed, stay, ls, guestGate, openGate , tryDate } from './helpers.mjs';
+import { NOW_ISO, NOW_MS, TODAY, WX, WIFI, TOK_GUEST, TOK_NAME, TOK_STAFF, URL_ROOT, addDays, newPage, ready, seed, stay, ls, guestGate, openGate } from './helpers.mjs';
 
 const CI = TODAY, CO = addDays(TODAY, 2);
 const liveStay = (extra = {}) => stay({ ci: CI, co: CO, token: TOK_GUEST, ...extra });
@@ -12,7 +12,7 @@ for (const theme of ['day', 'night']) {
   for (const width of [320, 390, 820, 1280]) {
     for (const state of ['first-open', 'signed-in']) {
       test(`C1 no errors ${theme} ${width}px ${state}`, async ({ browser }) => {
-        const h = await newPage(browser, { width, height: 800 });
+        const h = await newPage(browser, { width, height: 800, gate: false });
         const entries = { 'cg-theme': theme, ...(state === 'signed-in' ? liveStay() : {}) };
         await seed(h.context, entries);
         await ready(h.page);
@@ -56,7 +56,7 @@ for (const theme of ['day', 'night']) {
           expect(missing, 'every referenced image resolves').toEqual([]);
           expect(visited, 'every chapter was visited through the pager').toEqual([0, 1, 2, 3, 4, 5]);
           expect(badImages, 'no local image failed to load in any chapter').toEqual([]);
-        } else { await expect(h.page.locator('#gate')).toBeHidden(); await expect(h.page.locator('#vchip')).toBeVisible(); } // the guide opens first; the gate is reached from the chip
+        } else { await expect(h.page.locator('#gate')).toBeVisible(); await expect(h.page.locator('#gn')).toBeVisible(); expect(await h.page.evaluate(() => document.querySelector('#book').inert)).toBe(true); } // D-471: the name page is the first screen; the guide behind it is inert
         expect(await h.page.evaluate(() => document.documentElement.dataset.theme)).toBe(theme === 'day' ? 'light' : 'dark');
         expect(h.errors, 'page errors').toEqual([]);
         expect(h.consoleErrors, 'console errors').toEqual([]);
@@ -68,9 +68,9 @@ for (const theme of ['day', 'night']) {
 }
 
 /* ---------- C2: at most 6 image requests before sign-in ---------- */
-// the guide opens first, so the first screen is on show: the logo, the hero scene, the cover and the three slides behind it = 6 files, 181,453 bytes (the same as when the gate stood there). Chapter pictures further down the page wait for scroll or the chapter (L3-03)
+// D-471: the name page is the first screen again (the gate stands in front: the guide's pictures wait for the lazy loader). Chapter pictures further down the page wait for scroll or the chapter (L3-03)
 test('C2 image requests on first open <= 6 (first screen only)', async ({ browser }) => {
-  const h = await newPage(browser);
+  const h = await newPage(browser, { gate: false });
   await ready(h.page);
   await h.page.waitForTimeout(2500);
   fs.mkdirSync('out', { recursive: true });
@@ -82,19 +82,26 @@ test('C2 image requests on first open <= 6 (first screen only)', async ({ browse
 });
 
 /* ---------- C3: guest pass and tampering reveal no secrets ---------- */
-test('C3a guest pass (wrong date path) shows the lock card', async ({ browser }) => {
-  const h = await newPage(browser);
+test('C3a a phone holding yesterday\'s 24 h guest pass shows the lock cards and never asks for secrets (replaces the date + letter route to the pass, removed in D-471)', async ({ browser }) => {
+  const h = await newPage(browser, { gate: false });
+  await seed(h.context, { cg_guest_until: String(NOW_MS + 3600e3), cg_guest_name: 'Pia' });
   await ready(h.page);
-  for (let i = 0; i < 2; i++) {
-    await openGate(h.page);
-    await tryDate(h.page, i === 0 ? '2026-01-01' : '2026-01-02');
-    if (i === 0) { await h.page.locator('#g-fail1').waitFor({ state: 'visible' }); await h.page.locator('#g-retry').click(); }
-  }
-  await h.page.locator('#g-guestonly').waitFor({ state: 'visible' });
-  await h.page.locator('#g-guest').click();
   await expect(h.page.locator('#gate')).toBeHidden();
   await expect(h.page.locator('#wifilock .locked')).toHaveCount(1);
   await expect(h.page.locator('#locklock .locked')).toHaveCount(1);
+  expect(await h.page.content()).not.toContain(WIFI.pass);
+  expect(h.mock.callsOf('guide_secrets_v1')).toHaveLength(0);
+  await clean(h);
+});
+/* C3a2: the name route to a waiting guide (no match) is the new equivalent: waiting cards, no secrets */
+test('C3a2 a name with no booking shows the waiting cards and never asks for secrets', async ({ browser }) => {
+  const h = await newPage(browser, { gate: false });
+  h.mock.set('guide_name_v1', () => ({ json: { ok: true, state: 'guest', pass: 'a1'.repeat(32) } }));
+  await ready(h.page);
+  await guestGate(h.page, { name: 'Zed' });
+  await expect(h.page.locator('#gate')).toBeHidden();
+  await expect(h.page.locator('#wifilock .waitc')).toHaveCount(1);
+  await expect(h.page.locator('#locklock .waitc')).toHaveCount(1);
   expect(await h.page.content()).not.toContain(WIFI.pass);
   expect(h.mock.callsOf('guide_secrets_v1')).toHaveLength(0);
   await clean(h);
@@ -131,24 +138,21 @@ test('C3c tampering with no token at all shows the could-not-load card, no secre
 
 /* ---------- C4: verified guest, Wi-Fi from the RPC, client-side SVG QR ---------- */
 test('C4 verified guest sees Wi-Fi from the RPC and an SVG QR; source has neither', async ({ browser }) => {
-  const h = await newPage(browser);
+  const h = await newPage(browser, { gate: false });
   await ready(h.page);
   await guestGate(h.page);
-  await h.page.locator('#g-success').waitFor({ state: 'visible' });
-  await h.page.locator('#g-success-btn').click();
   await expect(h.page.locator('#gate')).toBeHidden();
   await expect(h.page.locator('#wifilock')).toContainText(WIFI.pass);
   const svg = h.page.locator('#wifilock .qrbox svg');
   await expect(svg).toHaveCount(1);
   expect((await svg.innerHTML()).length, 'QR svg carries real module data').toBeGreaterThan(500);
   expect(await h.page.locator('#wifilock img').count(), 'QR is not an image').toBe(0);
-  const call = h.mock.callsOf('guide_session_v1')[0].body;
-  expect(call.p_checkin_date).toBe(TODAY);
-  expect(call.p_initial).toBe('M');
-  expect(call.p_client).toMatch(/^[0-9a-f]{32}$/);
-  expect(await ls(h.page, 'cg_dev')).toBe(call.p_client);
-  expect(JSON.parse(await ls(h.page, 'ch_v2_token'))).toBe(TOK_GUEST);
-  expect(h.mock.callsOf('guide_secrets_v1')[0].body.p_token).toBe(TOK_GUEST);
+  const call = h.mock.callsOf('guide_name_v1')[0].body;
+  expect(call.p_name).toBe('Maria');
+  expect(call.p_device).toMatch(/^[0-9a-f]{32}$/);
+  expect(await ls(h.page, 'cg_dev')).toBe(call.p_device);
+  expect(JSON.parse(await ls(h.page, 'ch_v2_token'))).toBe(TOK_NAME);
+  expect(h.mock.callsOf('guide_secrets_v1')[0].body.p_token).toBe(TOK_NAME);
   const src = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   expect(src).not.toContain(WIFI.pass);
   expect(src).not.toContain(WIFI.ssid);
@@ -165,14 +169,14 @@ const farewellState = (page) => page.evaluate(() => ({
   book: getComputedStyle(document.querySelector('#book')).display,
   dock: getComputedStyle(document.querySelector('.dock')).display,
 }));
-test('C5a expired stay shows the farewell page; Verify here returns to the booking-code step', async ({ browser }) => {
-  const h = await newPage(browser, { codeFirst: true });
+test('C5a expired stay shows the farewell page; Verify here returns to the name page', async ({ browser }) => {
+  const h = await newPage(browser, { gate: false });
   await seed(h.context, stay({ ci: addDays(TODAY, -6), co: addDays(TODAY, -3), token: TOK_GUEST }));
   await ready(h.page);
   await expect(h.page.locator('#farewell-page')).toBeVisible();
   expect(await farewellState(h.page)).toEqual({ fw: true, book: 'none', dock: 'none' });
   await h.page.locator('#fw-reverify').click();
-  await expect(h.page.locator('#g-code')).toBeVisible();
+  await expect(h.page.locator('#g-name')).toBeVisible();
   await expect(h.page.locator('#farewell-page')).toBeHidden();
   expect(await ls(h.page, 'ch_v2_token'), 'token cleared on re-verify').toBeNull();
   await clean(h);
@@ -304,13 +308,12 @@ for (const [hhmm, month, cur, slot] of FW_CASES) {
 /* ---------- C9: offline at the door ---------- */
 for (const [label, fail] of [['network abort', () => 'abort'], ['HTTP 404', () => ({ status: 404, json: null })], ['HTTP 500', () => ({ status: 500, json: null })]]) {
   test(`C9 secrets cached, then every RPC fails (${label}) -> Wi-Fi still shown`, async ({ browser }) => {
-    const h = await newPage(browser);
+    const h = await newPage(browser, { gate: false });
     await ready(h.page);
     await guestGate(h.page);
-    await h.page.locator('#g-success-btn').click();
     await expect(h.page.locator('#wifilock')).toContainText(WIFI.pass);
     expect(await ls(h.page, 'cg_secrets')).toContain(WIFI.pass);
-    for (const fn of ['verify_booking', 'guide_session_v1', 'guide_secrets_v1', 'guide_staff_session_v1', 'verify_admin_pin', 'weather-proxy']) h.mock.set(fn, fail);
+    for (const fn of ['verify_booking', 'guide_session_v1', 'guide_name_v1', 'guide_name_check_v1', 'guide_secrets_v1', 'guide_staff_session_v1', 'verify_admin_pin', 'weather-proxy']) h.mock.set(fn, fail);
     await h.page.reload();
     await expect(h.page.locator('#gate')).toBeHidden();
     await expect(h.page.locator('#wifilock')).toContainText(WIFI.pass);
@@ -374,7 +377,7 @@ test('C10b token held but secrets 404 (backend rolled back): cached none -> erro
 
 /* ---------- C11: staff ---------- */
 test('C11a staff code: identity picker, token, secrets show', async ({ browser }) => {
-  const h = await newPage(browser);
+  const h = await newPage(browser, { gate: false });
   await ready(h.page);
   await openGate(h.page);
   await h.page.locator('#g-admin-link').click();
@@ -394,7 +397,7 @@ test('C11a staff code: identity picker, token, secrets show', async ({ browser }
   await clean(h);
 });
 test('C11b staff: wrong code is refused, throttled message shown', async ({ browser }) => {
-  const h = await newPage(browser);
+  const h = await newPage(browser, { gate: false });
   await ready(h.page);
   await openGate(h.page);
   await h.page.locator('#g-admin-link').click();
@@ -407,7 +410,7 @@ test('C11b staff: wrong code is refused, throttled message shown', async ({ brow
   await clean(h);
 });
 test('C11c staff: guide_staff_session_v1 404 falls back to verify_admin_pin, no token, could-not-load card', async ({ browser }) => {
-  const h = await newPage(browser);
+  const h = await newPage(browser, { gate: false });
   h.mock.set('guide_staff_session_v1', () => ({ status: 404, json: null }));
   await ready(h.page);
   await openGate(h.page);
