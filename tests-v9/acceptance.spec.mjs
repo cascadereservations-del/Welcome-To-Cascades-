@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
-import { NOW_ISO, NOW_MS, TODAY, WX, WIFI, TOK_GUEST, TOK_STAFF, URL_ROOT, addDays, newPage, ready, seed, stay, ls, guestGate } from './helpers.mjs';
+import { NOW_ISO, NOW_MS, TODAY, WX, WIFI, TOK_GUEST, TOK_STAFF, URL_ROOT, addDays, newPage, ready, seed, stay, ls, guestGate, openGate , tryDate } from './helpers.mjs';
 
 const CI = TODAY, CO = addDays(TODAY, 2);
 const liveStay = (extra = {}) => stay({ ci: CI, co: CO, token: TOK_GUEST, ...extra });
@@ -10,7 +10,7 @@ const clean = async (h) => { await h.context.close(); };
 /* ---------- C1: no page or console errors, day and night, four widths ---------- */
 for (const theme of ['day', 'night']) {
   for (const width of [320, 390, 820, 1280]) {
-    for (const state of ['gate', 'signed-in']) {
+    for (const state of ['first-open', 'signed-in']) {
       test(`C1 no errors ${theme} ${width}px ${state}`, async ({ browser }) => {
         const h = await newPage(browser, { width, height: 800 });
         const entries = { 'cg-theme': theme, ...(state === 'signed-in' ? liveStay() : {}) };
@@ -48,7 +48,7 @@ for (const theme of ['day', 'night']) {
             return [...out].filter((p) => /\/img\//.test(p));
           });
           const missing = [];
-          for (const p of refs) { const r = await h.page.request.get(new URL(p, 'http://127.0.0.1:4391').href); if (!r.ok()) missing.push(p); }
+          for (const p of refs) { const r = await h.page.request.get(new URL(p, 'http://127.0.0.1:' + (process.env.GUIDE_V9_PORT || 4391)).href); if (!r.ok()) missing.push(p); }
           fs.mkdirSync('out', { recursive: true });
           fs.appendFileSync('out/c1-images.txt', `${theme} ${width}px: ${refs.length} image refs in the DOM after every chapter and sheet, ${missing.length} missing
 `);
@@ -56,7 +56,7 @@ for (const theme of ['day', 'night']) {
           expect(missing, 'every referenced image resolves').toEqual([]);
           expect(visited, 'every chapter was visited through the pager').toEqual([0, 1, 2, 3, 4, 5]);
           expect(badImages, 'no local image failed to load in any chapter').toEqual([]);
-        } else await expect(h.page.locator('#gate')).toBeVisible();
+        } else { await expect(h.page.locator('#gate')).toBeHidden(); await expect(h.page.locator('#vchip')).toBeVisible(); } // the guide opens first; the gate is reached from the chip
         expect(await h.page.evaluate(() => document.documentElement.dataset.theme)).toBe(theme === 'day' ? 'light' : 'dark');
         expect(h.errors, 'page errors').toEqual([]);
         expect(h.consoleErrors, 'console errors').toEqual([]);
@@ -68,13 +68,16 @@ for (const theme of ['day', 'night']) {
 }
 
 /* ---------- C2: at most 6 image requests before sign-in ---------- */
-test('C2 image requests before sign-in <= 6', async ({ browser }) => {
+// the guide opens first, so the first screen is on show: the logo, the hero scene, the cover and the three slides behind it = 6 files, 181,453 bytes (the same as when the gate stood there). Chapter pictures further down the page wait for scroll or the chapter (L3-03)
+test('C2 image requests on first open <= 6 (first screen only)', async ({ browser }) => {
   const h = await newPage(browser);
   await ready(h.page);
   await h.page.waitForTimeout(2500);
   fs.mkdirSync('out', { recursive: true });
   fs.writeFileSync('out/c2-images.json', JSON.stringify(h.mock.images, null, 1));
   expect(h.mock.images.length, h.mock.images.join(', ')).toBeLessThanOrEqual(6);
+  const bytes = h.mock.images.reduce((n, p) => n + fs.statSync('..' + p).size, 0);
+  expect(bytes, `first-visit image bytes (${bytes})`).toBeLessThanOrEqual(190000);
   await clean(h);
 });
 
@@ -83,7 +86,8 @@ test('C3a guest pass (wrong date path) shows the lock card', async ({ browser })
   const h = await newPage(browser);
   await ready(h.page);
   for (let i = 0; i < 2; i++) {
-    await h.page.locator('#gdate').fill(i === 0 ? '2026-01-01' : '2026-01-02');
+    await openGate(h.page);
+    await tryDate(h.page, i === 0 ? '2026-01-01' : '2026-01-02');
     if (i === 0) { await h.page.locator('#g-fail1').waitFor({ state: 'visible' }); await h.page.locator('#g-retry').click(); }
   }
   await h.page.locator('#g-guestonly').waitFor({ state: 'visible' });
@@ -104,8 +108,8 @@ test('C3b localStorage tampering (names, verified flag, fake token) reveals no s
   await seed(h.context, stay({ ci: CI, co: CO, token: 'forged-token' }));
   await ready(h.page);
   await expect(h.page.locator('#gate')).toBeHidden();
-  await expect(h.page.locator('#wifilock .locked')).toHaveCount(0);
-  await expect(h.page.locator('#secretry')).toHaveCount(1); // verified without a token: the could-not-load card, never the confirm card
+  await expect(h.page.locator('#wifilock button')).toContainText('Open my stay'); // S3.3: no way to a token means the code box is the way back
+  await expect(h.page.locator('#secretry')).toHaveCount(0);
   expect(h.mock.callsOf('guide_secrets_v1')[0].body.p_token).toBe('forged-token');
   expect(await h.page.content()).not.toContain(WIFI.pass);
   expect(await ls(h.page, 'ch_v2_token'), 'token dropped on explicit ok:false').toBeNull();
@@ -118,8 +122,8 @@ test('C3c tampering with no token at all shows the could-not-load card, no secre
   h.mock.set('guide_session_v1', () => ({ json: { ok: false, reason: 'no_match' } })); // a forged stay gets no token from the server
   await seed(h.context, stay({ ci: CI, co: CO }));
   await ready(h.page);
-  await expect(h.page.locator('#wifilock .locked')).toHaveCount(0);
-  await expect(h.page.locator('#secretry')).toHaveCount(1); // verified without a token: the could-not-load card, never the confirm card
+  await expect(h.page.locator('#wifilock button')).toContainText('Open my stay'); // S3.3
+  await expect(h.page.locator('#secretry')).toHaveCount(0);
   expect(h.mock.callsOf('guide_secrets_v1')).toHaveLength(0);
   expect(await h.page.evaluate(() => document.body.innerText)).not.toContain(WIFI.pass);
   await clean(h);
@@ -161,14 +165,14 @@ const farewellState = (page) => page.evaluate(() => ({
   book: getComputedStyle(document.querySelector('#book')).display,
   dock: getComputedStyle(document.querySelector('.dock')).display,
 }));
-test('C5a expired stay shows the farewell page; Verify here returns to the date step', async ({ browser }) => {
-  const h = await newPage(browser);
+test('C5a expired stay shows the farewell page; Verify here returns to the booking-code step', async ({ browser }) => {
+  const h = await newPage(browser, { codeFirst: true });
   await seed(h.context, stay({ ci: addDays(TODAY, -6), co: addDays(TODAY, -3), token: TOK_GUEST }));
   await ready(h.page);
   await expect(h.page.locator('#farewell-page')).toBeVisible();
   expect(await farewellState(h.page)).toEqual({ fw: true, book: 'none', dock: 'none' });
   await h.page.locator('#fw-reverify').click();
-  await expect(h.page.locator('#g-date')).toBeVisible();
+  await expect(h.page.locator('#g-code')).toBeVisible();
   await expect(h.page.locator('#farewell-page')).toBeHidden();
   expect(await ls(h.page, 'ch_v2_token'), 'token cleared on re-verify').toBeNull();
   await clean(h);
@@ -343,10 +347,8 @@ test('C10 guide_session_v1 and guide_secrets_v1 answer 404 -> signed in, could-n
   const h = await newPage(browser);
   h.mock.set('guide_session_v1', () => ({ status: 404, json: { message: 'not found' } }));
   h.mock.set('guide_secrets_v1', () => ({ status: 404, json: { message: 'not found' } }));
+  await seed(h.context, stay({ name: 'Maria', ci: TODAY, co: addDays(TODAY, 2), extra: { cg_initial: 'M' } })); // signed in earlier by date + letter, no token
   await ready(h.page);
-  await guestGate(h.page);
-  await h.page.locator('#g-success').waitFor({ state: 'visible' });
-  await h.page.locator('#g-success-btn').click();
   await expect(h.page.locator('#gate')).toBeHidden();
   await expect(h.page.locator('#wifilock .locked')).toHaveCount(0);
   await expect(h.page.locator('#secretry')).toHaveCount(1); // verified without a token: the could-not-load card, never the confirm card
@@ -374,6 +376,7 @@ test('C10b token held but secrets 404 (backend rolled back): cached none -> erro
 test('C11a staff code: identity picker, token, secrets show', async ({ browser }) => {
   const h = await newPage(browser);
   await ready(h.page);
+  await openGate(h.page);
   await h.page.locator('#g-admin-link').click();
   await h.page.locator('#gpw').fill('4242');
   await h.page.locator('#g-pw-go').click();
@@ -393,6 +396,7 @@ test('C11a staff code: identity picker, token, secrets show', async ({ browser }
 test('C11b staff: wrong code is refused, throttled message shown', async ({ browser }) => {
   const h = await newPage(browser);
   await ready(h.page);
+  await openGate(h.page);
   await h.page.locator('#g-admin-link').click();
   await h.page.locator('#gpw').fill('0000');
   await h.page.locator('#g-pw-go').click();
@@ -406,6 +410,7 @@ test('C11c staff: guide_staff_session_v1 404 falls back to verify_admin_pin, no 
   const h = await newPage(browser);
   h.mock.set('guide_staff_session_v1', () => ({ status: 404, json: null }));
   await ready(h.page);
+  await openGate(h.page);
   await h.page.locator('#g-admin-link').click();
   await h.page.locator('#gpw').fill('4242');
   await h.page.locator('#g-pw-go').click();
