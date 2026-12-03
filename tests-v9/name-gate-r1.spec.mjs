@@ -226,7 +226,7 @@ test.describe('F5 the gate from first paint', () => {
     const m = html.match(/<script>\/\* first-time visitor[\s\S]*?<\/script>/);
     expect(m).not.toBeNull();
     expect(m[0].length).toBeLessThan(520);
-    expect(html).toMatch(/html\.gp #book,html\.gp \.dock\{visibility:hidden;animation:gpfs 0s 6s forwards\}/);
+    expect(html).toMatch(/html\.gp #book,html\.gp \.dock\{visibility:hidden;animation:gpfs 0s 6s forwards!important\}/);
   });
 });
 
@@ -397,7 +397,8 @@ test.describe('F13 the quiet retry never keeps an older stay when no booking is 
 });
 
 test.describe('re-check r2', () => {
-  test('R2-1 the main script never runs: after 6 s the gate stops covering the guide', async ({ page }) => {
+  for (const motion of ['no-preference', 'reduce']) test(`R2-1 the main script never runs (${motion}): after 6 s the gate stops covering the guide`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: motion });
     const fs = await import('node:fs');
     const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
     const body = html.replace(/<script>(?=[^]*const sget=)(?![^]*<script>[^]*const sget=)/, '<script>throw new Error("x");');
@@ -434,6 +435,18 @@ test.describe('re-check r2', () => {
     await h.page.clock.runFor(2000);
     expect(await ls(h.page, 'ch_v2_verified')).not.toBeNull();
     expect(await ls(h.page, 'ch_v2_checkinDate')).not.toBeNull();
+    await clean(h);
+  });
+  test('R3-2 R3-3 a name sign-in notes that the stay came from a name; sign-out clears the note and the box', async ({ browser }) => {
+    const h = await newPage(browser, { gate: false });
+    h.mock.set('guide_name_v1', () => activeAnswer({ pass: PASS }));
+    await ready(h.page);
+    await h.page.locator('#gn').fill('Maria');
+    await h.page.locator('#g-name-go').click();
+    await expect.poll(() => ls(h.page, 'cg_nstay')).toBe('1');
+    await h.page.evaluate(() => { document.querySelector('#gn').value = 'Maria'; document.querySelector('#signout').click(); });
+    expect(await ls(h.page, 'cg_nstay')).toBeNull();
+    await expect(h.page.locator('#gn')).toHaveValue('');
     await clean(h);
   });
 });
