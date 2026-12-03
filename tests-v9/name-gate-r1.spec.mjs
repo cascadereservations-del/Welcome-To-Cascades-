@@ -371,6 +371,7 @@ test.describe('F13 the quiet retry never keeps an older stay when no booking is 
   test('R1-21 no pass on the phone, an older name stay, the retry says guest: the stay and token go; slow_down keeps them', async ({ browser }) => {
     const base = okStay();
     delete base.cg_pass;
+    base.cg_nstay = '1';
     {
       const h = await newPage(browser, { gate: false });
       await seed(h.context, base);
@@ -392,5 +393,47 @@ test.describe('F13 the quiet retry never keeps an older stay when no booking is 
       expect(await ls(h.page, 'cg_nstate')).toBe('wait');
       await clean(h);
     }
+  });
+});
+
+test.describe('re-check r2', () => {
+  test('R2-1 the main script never runs: after 6 s the gate stops covering the guide', async ({ page }) => {
+    const fs = await import('node:fs');
+    const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+    const body = html.replace(/<script>(?=[^]*const sget=)(?![^]*<script>[^]*const sget=)/, '<script>throw new Error("x");');
+    expect(body).not.toBe(html);
+    await page.route('**/index.html', (r) => r.fulfill({ contentType: 'text/html', body }));
+    await page.route(/supabase|googleapis|gstatic/, (r) => r.abort());
+    await page.goto('/index.html');
+    await expect(page.locator('#g-name')).toBeVisible();
+    await page.waitForTimeout(7000);
+    expect(await page.evaluate(() => ({ gate: getComputedStyle(document.querySelector('#gate')).visibility, book: getComputedStyle(document.querySelector('#book')).visibility, over: !!document.elementFromPoint(150, 300).closest('#gate') }))).toEqual({ gate: 'hidden', book: 'visible', over: false });
+  });
+  test('R2-2 a name typed before the script runs is kept', async ({ page }) => {
+    const fs = await import('node:fs');
+    const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+    const i = html.lastIndexOf('<script>');
+    let go;
+    await page.route(/supabase|googleapis|gstatic/, (r) => r.abort());
+    await page.route('**/slow.js', async (r) => { await new Promise((x) => { go = x; }); await r.fulfill({ contentType: 'text/javascript', body: '' }); });
+    await page.route('**/index.html', (r) => r.fulfill({ contentType: 'text/html', body: html.slice(0, i) + '<script src="slow.js"></script>' + html.slice(i) }));
+    await page.goto('/index.html', { waitUntil: 'commit' });
+    await page.locator('#gn').fill('Maria');
+    await expect.poll(() => !!go).toBe(true);
+    go();
+    await expect(page.locator('#book')).toHaveAttribute('inert', '');
+    await expect(page.locator('#gn')).toHaveValue('Maria');
+  });
+  test('R2-3 a date stay survives a name whose first call failed and whose retry says guest', async ({ browser }) => {
+    const h = await newPage(browser, { gate: false });
+    await seed(h.context, { ...stay({ ci: addDays(TODAY, -1), co: addDays(TODAY, 2) }), ...waiting(), cg_pass: '' });
+    h.mock.set('guide_name_v1', () => ({ json: { ok: true, state: 'guest', pass: PASS } }));
+    h.mock.set('guide_name_check_v1', () => ({ json: { ok: true, state: 'guest' } }));
+    await ready(h.page);
+    await expect.poll(() => h.mock.callsOf('guide_name_v1').length).toBe(1);
+    await h.page.clock.runFor(2000);
+    expect(await ls(h.page, 'ch_v2_verified')).not.toBeNull();
+    expect(await ls(h.page, 'ch_v2_checkinDate')).not.toBeNull();
+    await clean(h);
   });
 });

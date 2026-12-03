@@ -225,7 +225,7 @@ table{width:100%;border-collapse:collapse;font-size:0.9375rem}td{padding:10px 0;
 /* live gate (mirrors the live guide's #nameModal and #expiredOverlay) */
 .gate{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:max(20px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));background:#1C1006;overflow-y:auto}
 .gate[hidden]{display:none}
-html.gp .gate[hidden]{display:flex}html.gp #g-name[hidden]{display:block}html.gp #book,html.gp .dock{visibility:hidden;animation:gpfs 0s 6s forwards}html.gp body{background:#1C1006}@keyframes gpfs{to{visibility:visible}}
+html.gp .gate[hidden]{display:flex;animation:gpgo 0s 6s forwards}html.gp #g-name[hidden]{display:block}html.gp #book,html.gp .dock{visibility:hidden;animation:gpfs 0s 6s forwards}html.gp body{background:#1C1006}@keyframes gpfs{to{visibility:visible}}@keyframes gpgo{to{visibility:hidden}}
 .gate .slides{position:fixed;inset:0}
 .gate .slides i{position:absolute;inset:-4%;background:center/cover no-repeat;opacity:0;transition:opacity 2s ease;animation:kb 24s ease-in-out infinite alternate}
 .gate .slides i.on{opacity:1}
@@ -1391,7 +1391,7 @@ const fmtD=d=>new Date(d+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short
 const nowH=()=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date());const g=t=>+p.find(x=>x.type===t).value;return g('hour')+g('minute')/60};
 const fmtT=v=>{if(!v)return '12 noon';const m=String(v).match(/^(\d{1,2}):(\d{2})/);if(!m)return String(v);const h=+m[1],mi=m[2];if(h===12&&mi==='00')return '12 noon';return (h%12||12)+(mi!=='00'?':'+mi:'')+(h<12?' AM':' PM')};
 function setStay(n,a,b){const adm=sget(SK.ADMIN);sset(SK.NAME,n||null);sset(SK.CI,a||null);sset(SK.CO,b||null);sset(SK.NIGHTS,a&&b?dayDiff(a,b):null);sset(SK.VER,true);sset(SK.FIRST,Date.now()-91000);personalise()}
-function clearStay(){[SK.NAME,SK.CI,SK.CO,SK.NIGHTS,SK.COT,SK.VER,SK.ADMIN].forEach(k=>sset(k,null));sset('ch_v2_token',null);store.set(SEC_KEY,null);store.set('cg_initial',null);store.set('cg_mint',null);store.set('cg_mintlog',null);store.set('cg_secfrom',null);hmForget();nsGen++;NS.clear()}
+function clearStay(){[SK.NAME,SK.CI,SK.CO,SK.NIGHTS,SK.COT,SK.VER,SK.ADMIN].forEach(k=>sset(k,null));sset('ch_v2_token',null);store.set(SEC_KEY,null);store.set('cg_initial',null);store.set('cg_mint',null);store.set('cg_mintlog',null);store.set('cg_secfrom',null);store.set('cg_nstay',null);hmForget();nsGen++;NS.clear()}
 let G={};
 const personalise=()=>{
  const ver=!!sget(SK.VER)||!!sget(SK.ADMIN);
@@ -1733,18 +1733,18 @@ const nsPass=d=>typeof d.pass==='string'&&NS_PASS.test(d.pass)?d.pass:null,dOk=v
 function nameErr(t){const e=$('#gnerr'),i=$('#gn');e.hidden=!t;e.textContent=t||'';if(t)i.setAttribute('aria-invalid','true');else i.removeAttribute('aria-invalid')}
 /* the one name card in three moods: first open, "Try another name" (adds the companion line), and "Let's try once more" (24 hours over) */
 function nameBack(){const m=$('#g-name').dataset.m;$('#g-name-back').hidden=m==='retry'||!(sget(SK.VER)||(NS.has()&&NS.st()!=='blocked'&&NS.st()!=='closed')||guestPass.has())} /* a way back to the guide when there is one to go back to */
-function nameMode(m){const r=m==='retry';$('#g-name').dataset.m=m;
+function nameMode(m){const r=m==='retry',boot=!$('#g-name').dataset.m;$('#g-name').dataset.m=m;
  $('#gn-title').textContent=r?'Let’s try once more':'Welcome to Your Sanctuary';
  $('#gn-sub').innerHTML=r?'We’re sorry, we couldn’t find that name yet. May we have the name on your booking?':'We’re so glad you’re here.<br>May we have your name, please?';
- $('#gn-extra').hidden=m!=='another';$('#g-name-host').hidden=!r;$('#g-admin-link').hidden=r;$('#gn').value='';nameErr('')}
+ $('#gn-extra').hidden=m!=='another';$('#g-name-host').hidden=!r;$('#g-admin-link').hidden=r;if(!boot)$('#gn').value='';nameErr('')} /* the first boot keeps a name typed while the page was still loading */
 function setChecking(first){$('#gck-title').textContent=first?`Welcome, ${first}`:'Welcome';$('#gck-sub').textContent=first?'Just a moment while we prepare your guide.':'Checking your reservation…'}
 /* the booking is gone (cancelled, moved, blocked): the stay leaves the phone, the name and the pass stay */
-function dropStay(){[SK.NAME,SK.CI,SK.CO,SK.NIGHTS,SK.COT,SK.VER].forEach(k=>sset(k,null));sset('ch_v2_token',null);['cg_secrets','cg_secfrom','cg_mint','cg_mintlog','cg_initial'].forEach(k=>store.set(k,null))}
+function dropStay(){[SK.NAME,SK.CI,SK.CO,SK.NIGHTS,SK.COT,SK.VER].forEach(k=>sset(k,null));sset('ch_v2_token',null);['cg_secrets','cg_secfrom','cg_mint','cg_mintlog','cg_initial','cg_nstay'].forEach(k=>store.set(k,null))}
 function nsStay(d,how,defer){
  const nm=String(d.first_name||'').trim().replace(/\s+/g,' ').slice(0,20),show=PLACE.includes(nm.toLowerCase())||nm.length<2?'':nm,
   ci=dOk(d.checkin_date),co=dOk(d.checkout_date),typed=NS.typed(),at=NS.at(),pass=nsPass(d)||NS.pass();
  clearStay();guestPass.clear();NS.set({typed,pass,st:'ok',at});
- sset('ch_v2_token',d.token);store.set(SEC_KEY,null);
+ sset('ch_v2_token',d.token);store.set(SEC_KEY,null);store.set('cg_nstay','1');
  sset(SK.NAME,show);sset(SK.CI,ci);sset(SK.CO,co);sset(SK.NIGHTS,Number.isFinite(d.nights)?d.nights:(ci&&co?dayDiff(ci,co):null));sset(SK.COT,d.checkout_time||null);sset(SK.VER,true);sset(SK.FIRST,Date.now());
  TRK.q('verify_ok',{meta:{method:how}});
  const visible=!$('#gate').hidden,busy=!!defer&&gateBusy(); /* a late answer while the guest is in a box: the stay is stored at once, the screen waits */
@@ -1756,7 +1756,7 @@ function nsDown(kind,defer){dropStay();NS.set({st:kind});const busy=!!defer&&gat
 function nsApplyName(d,submit){const o=d&&typeof d==='object'?d:null,ok=!!o&&o.ok===true;
  if(ok&&o.state==='active'&&typeof o.token==='string'&&o.token){nsStay(o,'name',!submit);return}
  if(ok&&o.state==='blocked'){nsDown('blocked',!submit);return}
- if(!submit&&ok&&o.state==='guest')dropStay(); /* the quiet retry found no booking: an older stay on the phone goes with it */
+ if(!submit&&ok&&o.state==='guest'&&store.get('cg_nstay'))dropStay(); /* the quiet retry found no booking: an older stay that came from a name goes with it; a date or code stay is left alone */
  NS.set({typed:NS.typed(),pass:ok&&o.state==='guest'?nsPass(o):null,st:'wait'}); /* guest, slow_down, no answer, an unknown shape: the guide opens and the cards wait */
  if(submit)TRK.browse();
  if(submit&&!$('#gate').hidden){hideGate();personalise();vBack()||go(0)}else{personalise();if(!$('#g-blocked').hidden)updateGate()}} /* a block that was lifted: the blocked page gives way to the guide */
@@ -1789,7 +1789,7 @@ let nsWant=false;
 function nsSoon(){nsWant=true;clearTimeout(nsTimer);nsTimer=setTimeout(()=>{nsTimer=0;nsCheck()},Math.max(1000,nsNext-Date.now()))} /* as soon as the 20 s floor allows */
 function nsSchedule(again){clearTimeout(nsTimer);nsTimer=0;if(!NS.has()||NS.st()==='closed'||sget(SK.ADMIN))return;
  const base=NS.st()==='wait'&&Date.now()-NS.at()<18e5?6e4:6e5;
- nsTimer=setTimeout(()=>{nsTimer=0;if(document.hidden||navigator.onLine===false){nsSchedule(true);return}nsCheck()},nsWant?Math.max(1000,nsNext-Date.now()):again?Math.max(base,nsNext-Date.now()):Math.max(1000,base-(Date.now()-nsLast),nsNext-Date.now()))}
+ nsTimer=setTimeout(()=>{nsTimer=0;if(document.hidden||navigator.onLine===false){nsWant=false;nsSchedule(true);return}nsCheck()},nsWant?Math.max(1000,nsNext-Date.now()):again?Math.max(base,nsNext-Date.now()):Math.max(1000,base-(Date.now()-nsLast),nsNext-Date.now()))}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)nsCheck()});
 window.addEventListener('online',()=>{nsCheck()}); /* the 20 s floor and a slow_down wait stand: coming online never shortens them */
 async function nameGo(){if(nameBusy)return;const inp=$('#gn'),raw=inp.value.trim().replace(/\s+/g,' '),codes=hmFind(raw);
