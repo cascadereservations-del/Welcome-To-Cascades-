@@ -146,7 +146,10 @@ test('R3 cap: at most 6 silent calls per device per 24 h, then again after 24 h'
   await seed(h.context, v7Stay('Maria', { co: addDays(TODAY, 4) }));
   await ready(h.page);
   await expect.poll(() => mints(h).length).toBe(1);
-  for (let n = 2; n <= 6; n++) { await wake(h.page, 16 * MIN); await expect.poll(() => mints(h).length).toBe(n); await h.page.waitForTimeout(150); /* let the answer land: a wake while the last call is still out is skipped by design */ }
+  const noteAt = async () => { const v = await ls(h.page, 'cg_mint'); return v ? JSON.parse(v).at : 0; };
+  let seen = 0;
+  await expect.poll(noteAt).toBeGreaterThan(seen); seen = await noteAt();
+  for (let n = 2; n <= 6; n++) { await wake(h.page, 16 * MIN); await expect.poll(() => mints(h).length).toBe(n); await expect.poll(noteAt).toBeGreaterThan(seen); seen = await noteAt(); /* the answer has landed (the cg_mint note is written): a wake while the call is still out is skipped by design */ }
   await wake(h.page, 16 * MIN); await h.page.waitForTimeout(300);
   await tryAgain(h.page); await h.page.waitForTimeout(300);
   await h.page.reload(); await h.page.waitForTimeout(300);
@@ -245,7 +248,7 @@ test('R3 the first load has no console error and the font stylesheet is requeste
   const h = await newPage(browser, { gate: false });
   await ready(h.page);
   expect(await h.page.locator('link[href*="fonts.googleapis.com/css2"]').getAttribute('crossorigin')).not.toBeNull();
-  expect(await h.page.title()).toBe('Cascade Guest Guide v9.1');
+  expect(await h.page.title()).toBe('Cascade Guest Guide v9.2');
   expect(h.errors).toEqual([]);
   expect(h.consoleErrors).toEqual([]);
   await clean(h);

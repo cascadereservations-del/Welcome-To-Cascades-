@@ -3,7 +3,7 @@ import { TODAY, WIFI, TOK_NAME, PASS, newPage, ready, seed, stay, ls, addDays, n
 
 /* D-471 lane B: the guide opens on one name page. Every server call is answered by the mock in helpers.mjs (nothing leaves this machine). Invented names only. */
 const WAIT_WIFI = 'Thank you for your patience while we find your booking. Your Wi-Fi details will appear here as soon as we do, from 3 days before you arrive. They’re also in your Airbnb check-in message.';
-const WAIT_DOOR = 'Thank you for your patience while we find your booking. Your door guide will appear here as soon as we do, from 3 days before you arrive. They’re also in your Airbnb check-in message.';
+const WAIT_DOOR = 'Thank you for your patience while we find your booking. Your door guide will appear here as soon as we do, from 3 days before you arrive. It’s also in your Airbnb check-in message.';
 const WAIT_OFF = 'It looks like you’re offline. We’ll find your booking as soon as you’re connected again.';
 const NAME_CALLS = (h) => h.mock.callsOf('guide_name_v1');
 const clean = async (h) => { await h.context.close(); };
@@ -343,6 +343,7 @@ test.describe('what the page does with each answer', () => {
     await expect(h.page.locator('#wifilock .waitc p').nth(1)).toHaveText(WAIT_OFF);
     await h.context.setOffline(false);
     h.mock.set('guide_name_v1', () => ({ json: nameStay() }));
+    await h.page.clock.runFor(21_000); // the 20 s floor after the first try stands (online never shortens it)
     await h.page.evaluate(() => window.dispatchEvent(new Event('online')));
     await expect(h.page.locator('#toast')).toHaveText('Your stay is ready, Maria');
     await expect(h.page.locator('#wifilock')).toContainText(WIFI.pass);
@@ -400,7 +401,7 @@ test.describe('the quiet check', () => {
     await seed(h.context, waiting({ cg_nat: String(new Date('2026-11-25T12:00:00+08:00').getTime()) }));
     await ready(h.page);
     await expect.poll(() => h.mock.callsOf('guide_name_check_v1').length).toBe(1);
-    expect(h.mock.callsOf('guide_name_check_v1')[0].body).toEqual({ p_pass: PASS });
+    expect(h.mock.callsOf('guide_name_check_v1')[0].body).toEqual({ p_pass: PASS, p_need: true });
     await h.page.clock.runFor(30 * 60_000);
     const first = h.mock.callsOf('guide_name_check_v1').length;
     expect(first, 'one on open + one a minute for 30 minutes').toBe(1 + 30);

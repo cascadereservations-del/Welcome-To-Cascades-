@@ -8,13 +8,14 @@
 <script>/* booking-code link: take #HMxxxxxxxx once and remove it from the address bar before anything else runs or leaves the page. The code lives only in this closure until the app reads it. */
 (function(){var P=null,L=null;function cap(){var h=location.hash;if(!/^#hm/i.test(h))return;var m=/^#(HM[A-Z0-9]{8})$/i.exec(h);P={code:m?m[1].toUpperCase():null};try{history.replaceState(null,'',location.pathname+location.search)}catch(e){try{location.hash=''}catch(e2){}}if(L)L()}
 window.__cgHm={take:function(){var p=P;P=null;return p},peek:function(){return !!P},on:function(f){L=f}};cap();addEventListener('hashchange',cap)})();</script>
+<script>/* first-time visitor: the name gate shows from first paint, the guide behind it stays hidden */try{var l=localStorage;if(!(l.ch_v2_verified||l.ch_v2_isAdmin||l.cg_via||l.cg_pass||l.cg_guest_until||l.cg_code||l.ch_v2_guestName||/ch_guest=1/.test(document.cookie)||window.__cgHm.peek()))document.documentElement.className='gp'}catch(e){}</script>
 <meta name="theme-color" content="#1C1006">
 <link rel="apple-touch-icon" href="apple-touch-icon-180.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Cascade Guide">
-<title>Cascade Guest Guide v9.1</title>
+<title>Cascade Guest Guide v9.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=Pinyon+Script&family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet" crossorigin>
 <style>
@@ -224,6 +225,7 @@ table{width:100%;border-collapse:collapse;font-size:0.9375rem}td{padding:10px 0;
 /* live gate (mirrors the live guide's #nameModal and #expiredOverlay) */
 .gate{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:max(20px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));background:#1C1006;overflow-y:auto}
 .gate[hidden]{display:none}
+html.gp .gate[hidden]{display:flex}html.gp #g-name[hidden]{display:block}html.gp #book,html.gp .dock{visibility:hidden;animation:gpfs 0s 6s forwards}html.gp body{background:#1C1006}@keyframes gpfs{to{visibility:visible}}
 .gate .slides{position:fixed;inset:0}
 .gate .slides i{position:absolute;inset:-4%;background:center/cover no-repeat;opacity:0;transition:opacity 2s ease;animation:kb 24s ease-in-out infinite alternate}
 .gate .slides i.on{opacity:1}
@@ -670,7 +672,7 @@ html.thx *{transition:background-color .6s ease,color .6s ease,border-color .6s 
 .gcard:has(#g-success:not([hidden]),#g-admin:not([hidden])) .ghero{height:128px}
 /* sign-in by name (D-471): one box at 16 px so iOS does not zoom; the keyboard shrinks the photo, never the form */
 :root .gate .gcard #gn{font-size:1rem;text-align:center}
-#g-name-host[hidden],#g-blocked a[hidden]{display:none}
+#g-name-host[hidden],#g-blocked a[hidden],#g-name-back[hidden]{display:none}
 .gate{padding-bottom:calc(max(20px,env(safe-area-inset-bottom)) + var(--kb,0px))}
 .gate.gkb .gcard .ghero{height:96px}
 .gate.gkb .gcard .gtag{bottom:2.2rem;font-size:1.05rem}
@@ -1245,6 +1247,7 @@ html.expired #book,html.expired .dock,html.expired .sheet,html.expired .scrim,ht
       <p class="gnote" id="gn-note">Kindly use the name on your booking. We use it only to find your stay.</p>
       <button class="btn gold gbtn" id="g-name-go">Open my guide</button>
       <a class="btn glass gbtn" id="g-name-host" href="https://www.airbnb.com/guest/messages" hidden>Message your host</a>
+      <button class="glink tap" id="g-name-back" hidden>← Back</button>
       <button class="glink tap" id="g-admin-link">Staff · Admin</button>
     </div>
     <div class="gstep" id="g-code" hidden>
@@ -1451,7 +1454,7 @@ async function loadSecrets(force){if(!force&&secrets())return secrets();const to
   try{d=await rpc('guide_secrets_v1',{p_token:tok})}catch(e){return secrets()} /* offline, timeout or 404: keep and use the cached secrets */
   const same=sget('ch_v2_token')===tok; /* the token may have changed (new sign-in, sign-out) while this call was out */
   if(d&&d.ok===true&&d.wifi_password){if(!same)return secrets();store.set(SEC_KEY,JSON.stringify({...d,at:Date.now(),exp:computeExpiry()}));return secrets()}
-  if(d&&d.ok===false){if(same){sset('ch_v2_token',null);store.set(SEC_KEY,null)}return null}
+  if(d&&d.ok===false){if(same){sset('ch_v2_token',null);store.set(SEC_KEY,null);if(NS.has())nsSoon()}return null} /* the server refused this token: a name sign-in asks for a new one (p_need) */
   return secrets()})(); /* ok:true without a password counts as a failed load: the existing cache stays */
  secFly={tok,p};p.then(()=>{if(secFly&&secFly.p===p)secFly=null},()=>{if(secFly&&secFly.p===p)secFly=null});return p}
 /* stale-cache check: a cache older than 6 hours is refreshed in the background (the Wi-Fi password may have changed); only a changed value re-renders */
@@ -1465,10 +1468,10 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)revalSecre
 function wifiQR(ssid,pw){try{const esc2=t=>String(t).replace(/([\\;,:"])/g,'\\$1');const q=qrcode(0,'M');q.addData(`WIFI:T:WPA;S:${esc2(ssid)};P:${esc2(pw)};;`);q.make();return q.createSvgTag({cellSize:5,margin:2,scalable:true})}catch(e){return''}}
 function applyContact(sc){const ph=sc&&sc.onground_phone,has=!!ph&&String(ph).replace(/\D/g,'').length>=7; /* no number in the page: it comes only with a signed-in stay's secrets; otherwise "Message your host" */
  $$('[data-og-has]').forEach(e=>e.hidden=!has);$$('[data-og-not]').forEach(e=>e.hidden=has);
- if(!has){$$('[data-og-tel]').forEach(e=>e.removeAttribute('href'));return}
+ if(!has){$$('[data-og-tel]').forEach(e=>e.removeAttribute('href'));$$('[data-og-phone]').forEach(e=>e.textContent='');$$('[data-og-name]').forEach(e=>e.textContent='our on-ground partner');return} /* nothing private stays in the page after a block or a sign-out */
  const nm=(sc&&sc.onground_name)||'our on-ground partner',d=String(ph).replace(/\D/g,'').replace(/^0/,'63'),tel='+'+d,pretty=d.replace(/^63(\d{3})(\d{3})(\d{4})$/,'+63 $1 $2 $3');
  $$('[data-og-name]').forEach(e=>e.textContent=nm);$$('[data-og-phone]').forEach(e=>e.textContent=pretty);$$('[data-og-tel]').forEach(e=>e.href='tel:'+tel)}
-const WAIT_OFF='It looks like you’re offline. We’ll find your booking as soon as you’re connected again.',waitText=what=>`Thank you for your patience while we find your booking. ${what} will appear here as soon as we do, from 3 days before you arrive. They’re also in your Airbnb check-in message.`;
+const WAIT_OFF='It looks like you’re offline. We’ll find your booking as soon as you’re connected again.',waitText=what=>`Thank you for your patience while we find your booking. ${what} will appear here as soon as we do, from 3 days before you arrive. ${what==='Your door guide'?'It’s':'They’re'} also in your Airbnb check-in message.`;
 function renderLocks(){const ok=(G.ver&&!G.expired&&!isExpired())||!!sget(SK.ADMIN);
  const waitCard=(what,k)=>`<div class="card c waitc"><p class="serif" style="font-size:1.4rem;margin:0 0 6px">${what}</p><p class="muted" style="margin:0 0 12px">${navigator.onLine===false?WAIT_OFF:waitText(what)}</p><a class="btn gold wbtn" href="https://www.airbnb.com/guest/messages">Message your host</a><button class="btn wbtn" data-open="verify" data-lk="${k}">Try another name</button></div>`;
  const lockCard=(what,k)=>`<div class="locked"><p class="serif" style="font-size:1.4rem;margin:0 0 6px">${ic('lock')}${what}</p><p class="muted" style="margin:0 0 12px">Open the link in your booking message, or confirm your booking.</p><button class="btn gold" data-open="verify" data-lk="${k}">✦ Open my stay</button></div>`;
@@ -1588,11 +1591,12 @@ function gstep(n,o){o=o||{};if(n==='expired'){showFarewell();return}if(typeof hi
  GSTEPS.forEach(x=>{const e=$('#g-'+x);if(e)e.hidden=x!==n});
  const h=$('#g-'+n+' h2');if(h){if(!h.id)h.id='gt-'+n;h.tabIndex=-1;$('#gate').setAttribute('aria-labelledby',h.id)} /* the dialog is named by the visible heading; ids stay put so other code can find them */
  if(n==='name'&&!(wasName&&$('#g-name').dataset.m===mode))nameMode(mode);
+ if(n==='name')nameBack();
  if(n==='checking')setChecking(o.first);
  setTimeout(()=>{const f=({code:'#gcode',adminpw:'#gpw'})[n]||(n==='name'&&((o.mode&&o.mode!=='first')||!coarse())?'#gn':null),t=f&&$(f);
   if(t&&t.offsetParent!==null)t.focus();else if(h&&h.offsetParent!==null)h.focus({preventScroll:true})},80)}
-function showGate(n,o){if(n==='expired'){showFarewell();return}const g=$('#gate');g.hidden=false;book.inert=true;$('.dock').inert=true;gstep(n||'name',o);kbSync()}
-function hideGate(){$('#gate').hidden=true;typeof lazyStart==='function'&&lazyStart();book.inert=false;$('.dock').inert=false}
+function showGate(n,o){document.documentElement.classList.remove('gp');if(n==='expired'){showFarewell();return}const g=$('#gate');g.hidden=false;book.inert=true;$('.dock').inert=true;gstep(n||'name',o);kbSync()}
+function hideGate(){document.documentElement.classList.remove('gp');$('#gate').hidden=true;typeof lazyStart==='function'&&lazyStart();book.inert=false;$('.dock').inert=false}
 let vOrig=null; /* where a Confirm-my-booking tap came from: {sheet, from: lock|gate}; the guest goes back there after the gate */
 function vBack(){const o=vOrig;vOrig=null;if(o&&o.sheet&&$('#sh-'+o.sheet)){open(o.sheet);return true}return false}
 /* the keyboard: on a short screen the photo shrinks to 96 px, the form scrolls, and the label, box, note and button are brought into the visible area (visualViewport) */
@@ -1606,13 +1610,15 @@ function kbSync(){const g=$('#gate');if(g.hidden)return;const vv=window.visualVi
 if(window.visualViewport)visualViewport.addEventListener('resize',kbSync);
 addEventListener('resize',kbSync);
 document.addEventListener('focusin',e=>{if(e.target.closest&&e.target.closest('#gate')){kbSync();setTimeout(kbSync,300)}});
-function updateGate(){ // = live updateUI(): admin or guest pass → open; expired known guest → farewell; a stay on the phone → open; a name waiting → open; blocked or closed → their page; nothing → the name page
- if(sget(SK.ADMIN)||guestPass.has()){hideGate();return}
- if((sget(SK.NAME)||sget(SK.VER))&&isExpired()){showGate('expired');return}
- if(sget(SK.VER)){hideGate();return}
+function updateGate(){ // = live updateUI(): admin → open; blocked or closed → their page (before an old 24 h pass); guest pass → open; expired known guest → farewell; a stay on the phone → open; a name waiting → open; nothing → the name page
+ document.documentElement.classList.remove('gp');
+ if(sget(SK.ADMIN)){hideGate();return}
  const ns=NS.has()?NS.st():'';
  if(ns==='blocked'){showGate('blocked');return}
  if(ns==='closed'){showGate('name',{mode:'retry'});return}
+ if(guestPass.has()){hideGate();return}
+ if((sget(SK.NAME)||sget(SK.VER))&&isExpired()){showGate('expired');return}
+ if(sget(SK.VER)){hideGate();return}
  if(ns||hmRec().p||(window.__cgHm&&window.__cgHm.peek&&window.__cgHm.peek())){hideGate();return} /* a name waiting, a code waiting for Airbnb, or a code link just opened: the guide, not the name page */
  showGate('name')}
 /* ---------- booking code (guide_code_v1): #HMxxxxxxxx or a pasted code; the code is held in memory only and leaves the page only in the RPC body ---------- */
@@ -1694,6 +1700,7 @@ $('#g-code-go').addEventListener('click',hmSubmit);
 $('#gcode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();hmSubmit()}});
 $('#gcode').addEventListener('input',()=>{if(!$('#gcodeerr').hidden)hmErr('')});
 $('#g-code-back').addEventListener('click',()=>{hmErr('');updateGate();if($('#gate').hidden)vBack()});
+$('#g-name-back').addEventListener('click',()=>{nameErr('');updateGate();if($('#gate').hidden)vBack()});
 $('#g-notyet-btn').addEventListener('click',()=>{hideGate();vBack()});
 /* a code link opened (now, or later in this page's life): the code is already out of the address bar */
 function hmTake(){const h=window.__cgHm,p=h&&h.take();if(!p)return;
@@ -1717,12 +1724,15 @@ const NS={
  waiting(){return NS.has()&&NS.st()==='wait'&&!sget(SK.VER)&&!sget(SK.ADMIN)},
  at(){const a=+store.get('cg_nat');return Number.isFinite(a)&&a>0?a:Date.now()},
  set(o){store.set('cg_via','name');if('typed' in o)store.set('cg_pname',o.typed||null);if('pass' in o)store.set('cg_pass',o.pass||null);if(o.st)store.set('cg_nstate',o.st);if(o.at)store.set('cg_nat',String(o.at))},
- clear(){['cg_via','cg_pname','cg_pass','cg_nstate','cg_nat'].forEach(k=>store.set(k,null))}};
+ clear(){['cg_via','cg_pname','cg_pass','cg_nstate','cg_nat','cg_nneed'].forEach(k=>store.set(k,null))}};
+/* a box the guest is using (a code, the staff code, another name) is never taken over; the blocked page is not one */
+const gateBusy=()=>!$('#gate').hidden&&$('#g-blocked').hidden;
 /* the first typed word, 20 characters at most, letters only; ALL CAPS or all lower case is tidied, anything else stays as typed */
 const nsFirst=t=>{const w=String(t||'').trim().split(/\s+/)[0].replace(/[^\p{L}'’.-]/gu,'').slice(0,20);return /^[A-Z]+$/.test(w)||/^[a-z]+$/.test(w)?w.charAt(0).toUpperCase()+w.slice(1).toLowerCase():w};
 const nsPass=d=>typeof d.pass==='string'&&NS_PASS.test(d.pass)?d.pass:null,dOk=v=>/^\d{4}-\d\d-\d\d/.test(v||'')?String(v).slice(0,10):null;
 function nameErr(t){const e=$('#gnerr'),i=$('#gn');e.hidden=!t;e.textContent=t||'';if(t)i.setAttribute('aria-invalid','true');else i.removeAttribute('aria-invalid')}
 /* the one name card in three moods: first open, "Try another name" (adds the companion line), and "Let's try once more" (24 hours over) */
+function nameBack(){const m=$('#g-name').dataset.m;$('#g-name-back').hidden=m==='retry'||!(sget(SK.VER)||(NS.has()&&NS.st()!=='blocked'&&NS.st()!=='closed')||guestPass.has())} /* a way back to the guide when there is one to go back to */
 function nameMode(m){const r=m==='retry';$('#g-name').dataset.m=m;
  $('#gn-title').textContent=r?'Let’s try once more':'Welcome to Your Sanctuary';
  $('#gn-sub').innerHTML=r?'We’re sorry, we couldn’t find that name yet. May we have the name on your booking?':'We’re so glad you’re here.<br>May we have your name, please?';
@@ -1730,31 +1740,34 @@ function nameMode(m){const r=m==='retry';$('#g-name').dataset.m=m;
 function setChecking(first){$('#gck-title').textContent=first?`Welcome, ${first}`:'Welcome';$('#gck-sub').textContent=first?'Just a moment while we prepare your guide.':'Checking your reservation…'}
 /* the booking is gone (cancelled, moved, blocked): the stay leaves the phone, the name and the pass stay */
 function dropStay(){[SK.NAME,SK.CI,SK.CO,SK.NIGHTS,SK.COT,SK.VER].forEach(k=>sset(k,null));sset('ch_v2_token',null);['cg_secrets','cg_secfrom','cg_mint','cg_mintlog','cg_initial'].forEach(k=>store.set(k,null))}
-function nsStay(d,how){
+function nsStay(d,how,defer){
  const nm=String(d.first_name||'').trim().replace(/\s+/g,' ').slice(0,20),show=PLACE.includes(nm.toLowerCase())||nm.length<2?'':nm,
   ci=dOk(d.checkin_date),co=dOk(d.checkout_date),typed=NS.typed(),at=NS.at(),pass=nsPass(d)||NS.pass();
  clearStay();guestPass.clear();NS.set({typed,pass,st:'ok',at});
  sset('ch_v2_token',d.token);store.set(SEC_KEY,null);
  sset(SK.NAME,show);sset(SK.CI,ci);sset(SK.CO,co);sset(SK.NIGHTS,Number.isFinite(d.nights)?d.nights:(ci&&co?dayDiff(ci,co):null));sset(SK.COT,d.checkout_time||null);sset(SK.VER,true);sset(SK.FIRST,Date.now());
  TRK.q('verify_ok',{meta:{method:how}});
- const visible=!$('#gate').hidden;hideGate();personalise();
+ const visible=!$('#gate').hidden,busy=!!defer&&gateBusy(); /* a late answer while the guest is in a box: the stay is stored at once, the screen waits */
+ if(!busy)hideGate();personalise();
+ if(busy)return;
  if(visible){vBack()||go(0);toast(show?`Welcome, ${show}`:'Welcome home')}else toast(show?`Your stay is ready, ${show}`:'Your stay is ready')}
-function nsDown(kind){dropStay();NS.set({st:kind});closeAll();personalise();updateGate()}
+function nsDown(kind,defer){dropStay();NS.set({st:kind});const busy=!!defer&&gateBusy();if(!busy)closeAll();personalise();if(!busy)updateGate()} /* the stay and the token go at once; the page waits if the guest is in a box (it shows when they step back) */
 /* the answer to a typed name (the first call, or the quiet retry while no pass is held) */
 function nsApplyName(d,submit){const o=d&&typeof d==='object'?d:null,ok=!!o&&o.ok===true;
- if(ok&&o.state==='active'&&typeof o.token==='string'&&o.token){nsStay(o,'name');return}
- if(ok&&o.state==='blocked'){nsDown('blocked');return}
+ if(ok&&o.state==='active'&&typeof o.token==='string'&&o.token){nsStay(o,'name',!submit);return}
+ if(ok&&o.state==='blocked'){nsDown('blocked',!submit);return}
+ if(!submit&&ok&&o.state==='guest')dropStay(); /* the quiet retry found no booking: an older stay on the phone goes with it */
  NS.set({typed:NS.typed(),pass:ok&&o.state==='guest'?nsPass(o):null,st:'wait'}); /* guest, slow_down, no answer, an unknown shape: the guide opens and the cards wait */
  if(submit)TRK.browse();
  if(submit&&!$('#gate').hidden){hideGate();personalise();vBack()||go(0)}else{personalise();if(!$('#g-blocked').hidden)updateGate()}} /* a block that was lifted: the blocked page gives way to the guide */
 /* the answer to the quiet check of a held pass */
 function nsApplyCheck(d){const o=d&&typeof d==='object'?d:null;if(!o||o.ok!==true)return; /* slow_down or no answer: what is on the phone stays */
  const prev=NS.st(),had=!!sget(SK.VER)&&prev==='ok';
- if(o.state==='guest'){if(had||prev!=='wait'){dropStay();NS.set({st:'wait'});if(!$('#gate').hidden)hideGate();personalise()}return}
- if(o.state==='blocked'){nsDown('blocked');return}
- if(o.state==='closed'){dropStay();NS.set({st:'closed'});closeAll();personalise();updateGate();return}
+ if(o.state==='guest'){if(had||prev!=='wait'){dropStay();NS.set({st:'wait'});if(!$('#gate').hidden&&!gateBusy())hideGate();personalise()}return}
+ if(o.state==='blocked'){nsDown('blocked',true);return}
+ if(o.state==='closed'){nsDown('closed',true);return}
  if(o.state!=='active')return;
- if(!had){if(typeof o.token==='string'&&o.token)nsStay(o,'approved');return}
+ if(!had){if(typeof o.token==='string'&&o.token)nsStay(o,'approved',true);return}
  let ch=0;const ci=dOk(o.checkin_date),co=dOk(o.checkout_date);
  if(typeof o.token==='string'&&o.token&&sget('ch_v2_token')!==o.token){sset('ch_v2_token',o.token);store.set(SEC_KEY,null);ch=1} /* a null token means this stay already holds a live one: keep it */
  if(ci&&ci!==sget(SK.CI)){sset(SK.CI,ci);ch=1}if(co&&co!==sget(SK.CO)){sset(SK.CO,co);ch=1}
@@ -1762,20 +1775,23 @@ function nsApplyCheck(d){const o=d&&typeof d==='object'?d:null;if(!o||o.ok!==tru
  if(ch)personalise()}
 /* the quiet question: on open, on return to the tab, when back online, and on a fixed clock (every 60 s for 30 minutes after the first try while waiting, then every 10 minutes: the same for every guest) */
 async function nsCheck(){
- if(nsBusy||nameBusy||!NS.has()||sget(SK.ADMIN)||Date.now()<nsNext||navigator.onLine===false)return;
- if(NS.st()==='closed')return;
- if(sget(SK.VER)&&(isExpired()||!$('#farewell-page').hidden))return;
- if(!$('#gate').hidden&&$('#g-blocked').hidden)return; /* never takes over a box the guest is using */
- nsBusy=true;nsLast=Date.now();nsNext=nsLast+2e4;const gen=nsGen,pass=NS.pass();let d=null;
- try{d=pass?await rpc('guide_name_check_v1',{p_pass:pass},8000):await rpc('guide_name_v1',{p_name:NS.typed(),p_device:devId()},8000)}catch(e){d=null}
+ if(nsBusy||nameBusy)return; /* the call in flight sets the next one when it ends */
+ if(!NS.has()||NS.st()==='closed'||sget(SK.ADMIN))return;
+ if(Date.now()<nsNext||navigator.onLine===false||(sget(SK.VER)&&(isExpired()||!$('#farewell-page').hidden))||gateBusy()){if(Date.now()>=nsNext)nsWant=false;if(!nsTimer)nsSchedule(true);return} /* too soon, offline, a stay that is over, or a box in use: the clock stays on and asks again later, never earlier than the 20 s floor or a slow_down wait */
+ const pass=NS.pass(),typed=NS.typed(),need=!!pass&&!sget('ch_v2_token')&&NS.st()!=='blocked'&&NS.st()!=='closed'&&Date.now()-(+store.get('cg_nneed')||0)>=6e5; /* A7.2: no stay token on this phone: ask for a new one, at most once in 10 minutes */
+ nsBusy=true;nsWant=false;nsLast=Date.now();nsNext=nsLast+2e4;const gen=nsGen;let d=null;
+ if(need)store.set('cg_nneed',String(nsLast));
+ try{d=pass?await rpc('guide_name_check_v1',{p_pass:pass,p_need:need},8000):await rpc('guide_name_v1',{p_name:typed,p_device:devId()},8000)}catch(e){d=null}
  nsBusy=false;
- if(gen===nsGen&&!sget(SK.ADMIN)){if(d&&d.ok===false&&d.outcome==='slow_down')nsNext=Date.now()+6e5;if(pass)nsApplyCheck(d);else nsApplyName(d,false)} /* a sign-out, a new sign-in or a new name while the call was out: its answer is dropped */
+ if(gen===nsGen&&!sget(SK.ADMIN)&&NS.pass()===pass&&NS.typed()===typed){if(d&&d.ok===false&&d.outcome==='slow_down')nsNext=Date.now()+6e5;if(pass)nsApplyCheck(d);else nsApplyName(d,false)} /* a sign-out, a new sign-in, a new name or a newer pass (another tab) while the call was out: its answer is dropped */
  nsSchedule()}
+let nsWant=false;
+function nsSoon(){nsWant=true;clearTimeout(nsTimer);nsTimer=setTimeout(()=>{nsTimer=0;nsCheck()},Math.max(1000,nsNext-Date.now()))} /* as soon as the 20 s floor allows */
 function nsSchedule(again){clearTimeout(nsTimer);nsTimer=0;if(!NS.has()||NS.st()==='closed'||sget(SK.ADMIN))return;
  const base=NS.st()==='wait'&&Date.now()-NS.at()<18e5?6e4:6e5;
- nsTimer=setTimeout(()=>{nsTimer=0;if(document.hidden||navigator.onLine===false){nsSchedule(true);return}nsCheck()},again?base:Math.max(1000,base-(Date.now()-nsLast),nsNext-Date.now()))}
+ nsTimer=setTimeout(()=>{nsTimer=0;if(document.hidden||navigator.onLine===false){nsSchedule(true);return}nsCheck()},nsWant?Math.max(1000,nsNext-Date.now()):again?Math.max(base,nsNext-Date.now()):Math.max(1000,base-(Date.now()-nsLast),nsNext-Date.now()))}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)nsCheck()});
-window.addEventListener('online',()=>{nsNext=0;nsCheck()});
+window.addEventListener('online',()=>{nsCheck()}); /* the 20 s floor and a slow_down wait stand: coming online never shortens them */
 async function nameGo(){if(nameBusy)return;const inp=$('#gn'),raw=inp.value.trim().replace(/\s+/g,' '),codes=hmFind(raw);
  if(codes.length>1){nameErr('That has more than one booking code. Paste just yours.');return}
  if(codes.length===1){nameErr('');inp.value='';hmOpen(codes[0]);return} /* a pasted booking code is a code: it goes to guide_code_v1, never here */
@@ -1830,7 +1846,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#fare
 $('#fw-reverify').addEventListener('click',()=>{hideFarewell();clearStay();guestPass.clear();showGate('name')});
 $('#g-reverify').addEventListener('click',()=>{clearStay();guestPass.clear();gstep('name')});
 $('#g-admin-link').addEventListener('click',()=>{$('#gpw').value='';$('#gpwerr').hidden=true;gstep('adminpw')});
-$('#g-pw-back').addEventListener('click',()=>gstep('name'));
+$('#g-pw-back').addEventListener('click',()=>{const s=NS.has()?NS.st():'';if(s==='blocked'||s==='closed')updateGate();else gstep('name')}); /* a block that arrived while the staff code was open shows now */
 let adminBusy=false;
 async function adminGo(){if(adminBusy)return;const v=$('#gpw').value.trim(),err=t=>{$('#gpwerr').textContent=t;$('#gpwerr').hidden=false;$('#gpw').select()};if(!v){err('Please enter the access code.');return}
  adminBusy=true;let out;const cl=devId();try{try{out=await rpc('guide_staff_session_v1',{p_code:v,p_client:cl})}catch(e){if(!String(e.message).includes('404'))throw e;out=await rpc('verify_admin_pin',{p_code:v,p_client:cl})}}catch(e){err('Could not reach the server. Check your connection and try again.');return}finally{adminBusy=false}
@@ -2020,7 +2036,7 @@ let cur=-1;
 const mark=()=>{if(!book.clientWidth)return;const i=Math.round(book.scrollLeft/book.clientWidth);if(i===cur||!CH[i])return;chs.forEach((c,k)=>{if(k!==i)c.scrollTop=0});cur=i;TRK.sec(i);chs.forEach((c,k)=>c.classList.toggle('cur',k===i));$$('.dot').forEach((d,k)=>d.setAttribute('aria-current',k===i));if(location.hash!=='#'+CH[i][0])history.replaceState(null,'','#'+CH[i][0])};
 let tm;book.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(mark,80)},{passive:true});
 const scrim=$('#scrim');let last=null;
-const closeAll=()=>{$$('.sheet.on').forEach(s=>s.classList.remove('on'));document.body.classList.remove('open-s');book.inert=false;$('.dock').inert=false;if(last){last.focus();last=null}};
+const closeAll=()=>{$$('.sheet.on').forEach(s=>s.classList.remove('on'));document.body.classList.remove('open-s');const gv=!$('#gate').hidden;book.inert=gv;$('.dock').inert=gv;if(last){if(!gv)last.focus();last=null}}; /* the guide behind the name gate stays inert (Escape included) */
 const open=(n,src)=>{const was=$('.sheet.on');closeAll();if(n==='verify'){vOrig={sheet:was?was.id.slice(3):null,from:src&&src.closest&&src.closest('.locked')?'lock':'gate'};showGate('name',{mode:NS.has()?'another':'first'});return}const s=$('#sh-'+n);if(!s)return;last=document.activeElement;s.classList.add('on');document.body.classList.add('open-s');if(MAPS[n])mapOpen(n);book.inert=true;$('.dock').inert=true;s.querySelector('.x').focus()};
 /* ---------- live map apps (Nearby, Dining): the iframe is created only when its sheet is open and Live is showing ---------- */
 const MAPS={nearby:{u:'https://cascadereservations-del.github.io/Nearby-POIS/',p:'np',t:'Live map of nearby places'},dmap:{u:'https://cascadereservations-del.github.io/Cascade-Dining-Map-/',p:'dp',t:'Live map of dining places'}};
