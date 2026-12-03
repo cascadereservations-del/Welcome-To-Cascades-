@@ -225,7 +225,7 @@ table{width:100%;border-collapse:collapse;font-size:0.9375rem}td{padding:10px 0;
 /* live gate (mirrors the live guide's #nameModal and #expiredOverlay) */
 .gate{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:max(20px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));background:#1C1006;overflow-y:auto}
 .gate[hidden]{display:none}
-html.gp .gate[hidden]{display:flex;animation:gpgo 0s 6s forwards!important}html.gp #g-name[hidden]{display:block}html.gp #book,html.gp .dock{visibility:hidden;animation:gpfs 0s 6s forwards!important}html.gp body{background:#1C1006}.gcard h2:focus{outline:none}@keyframes gpfs{to{visibility:visible}}@keyframes gpgo{to{visibility:hidden}}
+html.gp .gate[hidden]{display:flex;animation:gpgo 0s 6s forwards!important}html.gp #g-name[hidden]{display:block}html.gp #book,html.gp .dock{visibility:hidden;animation:gpfs 0s 6s forwards!important}html.gp body{background:#1C1006}.gate .gcard h2[tabindex]:focus{outline:none!important}@keyframes gpfs{to{visibility:visible}}@keyframes gpgo{to{visibility:hidden}}
 .gate .slides{position:fixed;inset:0}
 .gate .slides i{position:absolute;inset:-4%;background:center/cover no-repeat;opacity:0;transition:opacity 2s ease;animation:kb 24s ease-in-out infinite alternate}
 .gate .slides i.on{opacity:1}
