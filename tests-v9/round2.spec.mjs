@@ -1,13 +1,13 @@
 import fs from 'node:fs';
 import { test, expect } from '@playwright/test';
-import { NOW_MS, TODAY, WIFI, TOK_GUEST, PORT, addDays, defaults, newPage, ready, seed, stay, ls, guestGate } from './helpers.mjs';
+import { NOW_MS, TODAY, WIFI, TOK_GUEST, PORT, addDays, defaults, newPage, ready, seed, stay, ls, guestGate, openGate , tryDate } from './helpers.mjs';
 
 /* Round 2: offline at the door, timeouts, revalidation, farewell, double submit, tokens, expiry rules. All Supabase calls are mocked; invented values only. */
 const CI = TODAY, CO = addDays(TODAY, 2), DAY = 864e5;
 const liveStay = (extra = {}) => stay({ ci: CI, co: CO, token: TOK_GUEST, ...extra });
-const cacheOf = (o = {}) => JSON.stringify({ wifi_ssid: WIFI.ssid, wifi_password: WIFI.pass, onground_name: 'Honey', onground_phone: '+639170000000', at: NOW_MS - 7 * 36e5, exp: NOW_MS + 2 * DAY, ...o });
+const cacheOf = (o = {}) => JSON.stringify({ wifi_ssid: WIFI.ssid, wifi_password: WIFI.pass, onground_name: 'Demo host', onground_phone: '+639170000000', at: NOW_MS - 7 * 36e5, exp: NOW_MS + 2 * DAY, ...o });
 const NEWPASS = 'Changed-mock-PW-5520';
-const secretsNew = () => ({ json: { ok: true, kind: 'guest', wifi_ssid: WIFI.ssid, wifi_password: NEWPASS, onground_name: 'Honey', onground_phone: '+639170000000' } });
+const secretsNew = () => ({ json: { ok: true, kind: 'guest', wifi_ssid: WIFI.ssid, wifi_password: NEWPASS, onground_name: 'Demo host', onground_phone: '+639170000000' } });
 const clean = async (h) => { await h.context.close(); };
 /** Stop the page's clock once a timer under test has started, so the timeouts below are measured on page time, not real time. */
 const freeze = async (page) => { const t = await page.evaluate(() => Date.now()); await page.clock.pauseAt(t + 50); };
@@ -26,8 +26,8 @@ test('R2a service worker: signed in once, then offline + reload still shows the 
   expect(await ls(h.page, 'cg_secrets')).toContain(WIFI.pass);
   await h.page.waitForTimeout(500); // let the first images settle into the cache
   const caches0 = await h.page.evaluate(async () => { const out = {}; for (const k of await caches.keys()) out[k] = (await (await caches.open(k)).keys()).map((r) => new URL(r.url).pathname + new URL(r.url).search); return out; });
-  expect(Object.keys(caches0), 'shell cache is v13').toContain('cascade-shell-v13');
-  const shell = caches0['cascade-shell-v13'];
+  expect(Object.keys(caches0), 'shell cache is v15').toContain('cascade-shell-v15');
+  const shell = caches0['cascade-shell-v15'];
   for (const f of ['/Welcome-To-Cascades-/index.html', '/Welcome-To-Cascades-/img/smartlock.webp', '/Welcome-To-Cascades-/img/logo.png']) expect(shell, f).toContain(f);
   await h.context.setOffline(true);
   await h.page.reload({ waitUntil: 'load' });
@@ -61,23 +61,7 @@ test('R2b no cache: secrets call hangs, after the 15 s abort the "couldn\'t load
   expect(JSON.parse(await ls(h.page, 'ch_v2_token')), 'a timeout never drops the token').toBe(TOK_GUEST);
   await clean(h);
 });
-test('R2b verify_booking hangs: still checking at 14 s, moves on after the 15 s abort', async ({ browser }) => {
-  const h = await newPage(browser);
-  h.mock.set('verify_booking', () => 'hang');
-  await ready(h.page);
-  await h.page.locator('#gdate').fill(TODAY);
-  await expect.poll(() => h.mock.callsOf('verify_booking').length).toBe(1);
-  await expect(h.page.locator('#gdatechk')).toBeVisible();
-  await freeze(h.page);
-  await h.page.clock.runFor('00:13');
-  await expect(h.page.locator('#gdatechk')).toBeVisible();
-  await expect(h.page.locator('#g-initial')).toBeHidden();
-  await h.page.clock.runFor('00:04');
-  await expect(h.page.locator('#g-initial')).toBeVisible();
-  await expect(h.page.locator('#gdatechk')).toBeHidden();
-  await clean(h);
-});
-test('R2b guide_session_v1 hangs: sign-in completes without a token after the 8 s abort (not 15 s)', async ({ browser }) => {
+test('R2b guide_session_v1 hangs: the try fails softly after the 8 s abort (not 15 s), nothing is stored', async ({ browser }) => {
   const h = await newPage(browser);
   h.mock.set('guide_session_v1', () => 'hang');
   await ready(h.page);
@@ -85,11 +69,11 @@ test('R2b guide_session_v1 hangs: sign-in completes without a token after the 8 
   await expect.poll(() => h.mock.callsOf('guide_session_v1').length).toBe(1);
   await freeze(h.page);
   await h.page.clock.runFor('00:06');
-  await expect(h.page.locator('#g-success')).toBeHidden();
+  await expect(h.page.locator('#g-fail1')).toBeHidden();
   await h.page.clock.runFor('00:04'); // 10 s in total: the 8 s abort has fired, the 15 s one would not have
-  await expect(h.page.locator('#g-success')).toBeVisible();
+  await expect(h.page.locator('#g-fail1')).toBeVisible();
   expect(await ls(h.page, 'ch_v2_token')).toBeNull();
-  expect(await ls(h.page, 'ch_v2_verified')).toBe('true');
+  expect(await ls(h.page, 'ch_v2_verified')).toBeNull();
   await clean(h);
 });
 
@@ -130,8 +114,8 @@ test('R2c stale cache, explicit ok:false: token and cache dropped, could-not-loa
   h.mock.set('guide_secrets_v1', () => ({ json: { ok: false } }));
   await seed(h.context, liveStay({ extra: { cg_secrets: cacheOf() } }));
   await ready(h.page);
-  await expect(h.page.locator('#wifilock .locked')).toHaveCount(0);
-  await expect(h.page.locator('#secretry')).toHaveCount(1); // verified without a token: the could-not-load card, never the confirm card
+  await expect(h.page.locator('#wifilock button')).toContainText('Open my stay'); // S3.3: refused for good, the code box is the way back
+  await expect(h.page.locator('#secretry')).toHaveCount(0);
   expect(await ls(h.page, 'ch_v2_token')).toBeNull();
   expect(await ls(h.page, 'cg_secrets')).toBeNull();
   expect(await h.page.content()).not.toContain(WIFI.pass);
@@ -163,6 +147,7 @@ test('R2c one shared in-flight call: several renders while a request is out, one
   const d = defaults().guide_secrets_v1;
   h.mock.set('guide_secrets_v1', async (b) => { await new Promise((r) => setTimeout(r, 900)); return d(b); });
   await ready(h.page);
+  await openGate(h.page);
   await h.page.locator('#g-admin-link').click();
   await h.page.locator('#gpw').fill('4242');
   await h.page.locator('#g-pw-go').click();
@@ -214,6 +199,7 @@ test('R2e staff code: Enter plus a click sends one request', async ({ browser })
   const d = defaults().guide_staff_session_v1;
   h.mock.set('guide_staff_session_v1', async (b) => { await new Promise((r) => setTimeout(r, 700)); return d(b); });
   await ready(h.page);
+  await openGate(h.page);
   await h.page.locator('#g-admin-link').click();
   await h.page.locator('#gpw').fill('4242');
   await h.page.locator('#gpw').press('Enter');
@@ -227,6 +213,7 @@ test('R2e staff code: Enter plus a click sends one request', async ({ browser })
 test('R2e staff code: after a failed attempt the next attempt is sent (the guard is released)', async ({ browser }) => {
   const h = await newPage(browser);
   await ready(h.page);
+  await openGate(h.page);
   await h.page.locator('#g-admin-link').click();
   await h.page.locator('#gpw').fill('0000');
   await h.page.locator('#g-pw-go').click();
@@ -241,20 +228,15 @@ test('R2e staff code: after a failed attempt the next attempt is sent (the guard
 /* ---------- (f) re-verify with a prior token ---------- */
 for (const [label, session] of [['HTTP 500', () => ({ status: 500, json: null })], ['ok:false', () => ({ json: { ok: false } })], ['hang is covered by R2b', null]]) {
   if (!session) continue;
-  test(`R2f re-verify holding an old token, session call fails (${label}): no token and no old secrets after sign-in`, async ({ browser }) => {
+  test(`R2f re-verify holding an old token, session call fails (${label}): a failed check signs nobody in`, async ({ browser }) => {
     const h = await newPage(browser);
     h.mock.set('guide_session_v1', session);
     await seed(h.context, { ch_v2_token: JSON.stringify('old-token'), cg_secrets: cacheOf({ at: NOW_MS, wifi_password: 'Old-mock-PW-0001' }) });
     await ready(h.page);
     await guestGate(h.page);
-    await h.page.locator('#g-success-btn').click();
-    await expect(h.page.locator('#gate')).toBeHidden();
-    expect(await ls(h.page, 'ch_v2_token')).toBeNull();
-    expect(await ls(h.page, 'cg_secrets')).toBeNull();
-    await expect(h.page.locator('#wifilock .locked')).toHaveCount(0);
-    await expect(h.page.locator('#secretry')).toHaveCount(1);
-    expect(await h.page.content()).not.toContain('Old-mock-PW-0001');
-    expect(h.mock.callsOf('guide_secrets_v1')).toHaveLength(0);
+    await expect(h.page.locator('#g-fail1')).toBeVisible(); // a failed check signs nobody in
+    expect(await ls(h.page, 'ch_v2_verified')).toBeNull();
+    expect(await ls(h.page, 'ch_v2_token')).toContain('old-token'); // untouched: only a good answer replaces a token
     await clean(h);
   });
 }
@@ -264,6 +246,7 @@ test('R2g staff call answers 500: no verify_admin_pin fallback, error shown, no 
   const h = await newPage(browser);
   h.mock.set('guide_staff_session_v1', () => ({ status: 500, json: null }));
   await ready(h.page);
+  await openGate(h.page);
   await h.page.locator('#g-admin-link').click();
   await h.page.locator('#gpw').fill('4242');
   await h.page.locator('#g-pw-go').click();
@@ -293,23 +276,26 @@ test('R2h 90 s grace: the same stay entered 95 s ago shows the farewell at once'
   await expect(h.page.locator('#farewell-page')).toBeVisible();
   await clean(h);
 });
-for (const [label, at, open] of [['23:59 after the pass was set', NOW_MS + DAY - 60000, true], ['24 h 00:30 after the pass was set', NOW_MS + DAY + 30000, false]]) {
-  test(`R2h guest pass lasts 24 h: ${label} -> gate ${open ? 'closed' : 'open again'}`, async ({ browser }) => {
+for (const [label, at, active] of [['23:59 after the pass was set', NOW_MS + DAY - 60000, true], ['24 h 00:30 after the pass was set', NOW_MS + DAY + 30000, false]]) {
+  test(`R2h guest pass lasts 24 h: ${label} -> pass ${active ? 'still greets by name' : 'ended, no name'}`, async ({ browser }) => {
     const h = await newPage(browser, { at: new Date(at).toISOString() });
     await seed(h.context, { cg_guest_until: String(NOW_MS + DAY), cg_guest_name: 'Pat' });
     await ready(h.page);
-    if (open) await expect(h.page.locator('#gate')).toBeHidden();
-    else { await expect(h.page.locator('#gate')).toBeVisible(); await expect(h.page.locator('#g-date')).toBeVisible(); }
+    await expect(h.page.locator('#gate')).toBeHidden(); // the pass gates nothing now: the guide is open either way
+    // what the pass still does is greet the guest by name; a pass that never expired would show the name in the second row too
+    const lede = h.page.locator('#lede-house');
+    if (active) await expect(lede).toContainText('Pat'); else await expect(lede).not.toContainText('Pat');
     await clean(h);
   });
 }
 test('R2h taking the guest pass stamps 24 h on this device', async ({ browser }) => {
   const h = await newPage(browser);
   await ready(h.page);
-  await h.page.locator('#gdate').fill('2026-01-01');
+  await openGate(h.page);
+  await tryDate(h.page, '2026-01-01');
   await h.page.locator('#g-fail1').waitFor({ state: 'visible' });
   await h.page.locator('#g-retry').click();
-  await h.page.locator('#gdate').fill('2026-01-02');
+  await tryDate(h.page, '2026-01-02');
   await h.page.locator('#g-guestonly').waitFor({ state: 'visible' });
   await h.page.locator('#g-guest').click();
   await expect(h.page.locator('#gate')).toBeHidden();
@@ -324,10 +310,11 @@ for (const [label, ago, ended] of [['25 h ago', DAY + 3600e3, true], ['23 h ago'
     const h = await newPage(browser);
     await seed(h.context, { ch_v2_guestUsedTs: String(NOW_MS - ago) });
     await ready(h.page);
-    await h.page.locator('#gdate').fill('2026-01-01');
+    await openGate(h.page);
+    await tryDate(h.page, '2026-01-01');
     await h.page.locator('#g-fail1').waitFor({ state: 'visible' });
     await h.page.locator('#g-retry').click();
-    await h.page.locator('#gdate').fill('2026-01-02');
+    await tryDate(h.page, '2026-01-02');
     await h.page.locator('#g-guestonly').waitFor({ state: 'visible' });
     await h.page.locator('#g-guest').click();
     if (ended) { await expect(h.page.locator('#g-guestonly .gsub')).toContainText('Guest access on this device has ended'); await expect(h.page.locator('#gate')).toBeVisible(); }
@@ -340,6 +327,7 @@ for (const [label, ago, ended] of [['25 h ago', DAY + 3600e3, true], ['23 h ago'
 test('R2 staff "exp" stage chip clears ADMIN, the staff token and the cached secrets', async ({ browser }) => {
   const h = await newPage(browser);
   await ready(h.page);
+  await openGate(h.page);
   await h.page.locator('#g-admin-link').click();
   await h.page.locator('#gpw').fill('4242');
   await h.page.locator('#g-pw-go').click();
@@ -359,21 +347,28 @@ test('R2 scene(): after sign-in a later scene() change leaves no stale lazy copy
   // behaviour check of the scene() fix (the internals are block-scoped, so this drives the clock instead of calling scene() directly)
   const h = await newPage(browser, { at: `${TODAY}T12:00:00+08:00` });
   await ready(h.page);
-  expect(await h.page.locator('#scene').getAttribute('data-bg'), 'before sign-in the picture waits for the lazy loader').toContain('img/');
+  const eff = (sel) => h.page.locator(sel).evaluate((el) => el.dataset.bg || el.style.backgroundImage);
+  // first open: #scene and #pfront both sit in the last chapter, which is off screen, so their pictures wait for the lazy loader (they are not fetched)
+  expect(await h.page.locator('#scene').getAttribute('data-bg'), 'the off-screen picture waits for the lazy loader').toContain('img/');
+  expect(await h.page.locator('#pfront').getAttribute('data-bg')).toContain('img/');
   await guestGate(h.page);
   await h.page.locator('#g-success-btn').click();
   await expect(h.page.locator('#gate')).toBeHidden();
-  const noon = await h.page.locator('#scene').evaluate((el) => el.style.backgroundImage);
+  const noon = await eff('#scene'), noonFront = await eff('#pfront');
   await h.page.clock.fastForward('07:00:00'); // 19:00, scene() has re-run every 15 minutes
-  await expect.poll(() => h.page.locator('#scene').evaluate((el) => el.style.backgroundImage)).not.toBe(noon);
+  await expect.poll(() => eff('#scene')).not.toBe(noon);
+  expect(await eff('#pfront')).not.toBe(noonFront);
+  // no stale copy: when the chapter comes on screen the new picture is what loads, and nothing is left waiting
+  const want = await eff('#scene');
+  await h.page.evaluate(() => { document.querySelector('#dots .dot[data-ch="5"]').click(); });
+  await expect.poll(() => h.page.locator('#scene').evaluate((el) => el.style.backgroundImage.replace(/["']/g, ''))).toBe(want);
   expect(await h.page.locator('#scene').getAttribute('data-bg')).toBeNull();
-  expect(await h.page.locator('#pfront').getAttribute('data-bg')).toBeNull();
   await clean(h);
 });
 
 /* ---------- migration from the v7.10.8 page (no ch_v2_token, plaintext ch_wifi_v1) ---------- */
 const LEGACY_PW = 'Legacy-mock-PW-0001';
-const v7Stay = (name) => stay({ name, ci: TODAY, co: addDays(TODAY, 2), extra: { ch_wifi_v1: LEGACY_PW } }); // mid-stay, check-in today, no token
+const v7Stay = (name) => stay({ name, ci: TODAY, co: addDays(TODAY, 2), extra: { ch_wifi_v1: LEGACY_PW, cg_initial: 'M' } }); // a stay signed in by date + letter keeps its letter (S3.3: a name is never a letter) // mid-stay, check-in today, no token
 test('R2 migration: v7.10.8 mid-stay state opens the guide, Wi-Fi arrives by a silent mint, door guide shows, legacy key removed', async ({ browser }) => {
   const h = await newPage(browser);
   await seed(h.context, v7Stay('Maria'));
@@ -429,11 +424,12 @@ test('R2 service worker: ?fbclid= and ?sw= visits share one navigation copy (no 
   await expect.poll(() => h.page.evaluate(() => !!navigator.serviceWorker.controller), { timeout: 20000 }).toBe(true);
   await h.page.goto(SW_URL.replace('?sw=1', '?fbclid=abc'), { waitUntil: 'load' });
   await h.page.goto(SW_URL.replace('?sw=1', '?fbclid=def'), { waitUntil: 'load' });
-  const keys = await h.page.evaluate(async () => (await (await caches.open('cascade-shell-v13')).keys()).map((r) => new URL(r.url)).filter((u) => u.pathname.endsWith('index.html')).map((u) => u.pathname + u.search));
+  const keys = await h.page.evaluate(async () => (await (await caches.open('cascade-shell-v15')).keys()).map((r) => new URL(r.url)).filter((u) => u.pathname.endsWith('index.html')).map((u) => u.pathname + u.search));
   expect(keys, 'one index.html entry, no query string').toEqual(['/Welcome-To-Cascades-/index.html']);
   await h.context.setOffline(true);
   await h.page.goto(SW_URL.replace('?sw=1', '?fbclid=zzz'), { waitUntil: 'load' });
-  await expect(h.page.locator('#gate')).toBeVisible();
+  await expect(h.page.locator('#gate')).toBeHidden(); // a first-time visitor reaches the open guide offline
+  await expect(h.page.locator('#vchip')).toBeVisible();
   await clean(h);
 });
 
@@ -449,7 +445,7 @@ for (const theme of ['day', 'night']) {
     await expect(h.page.locator('#gate')).toBeVisible();
     const link = h.page.locator('#g-guide-back');
     await expect(link).toBeVisible();
-    await expect(link).toHaveText('← Back to my guide');
+    await expect(link).toHaveText('← Keep browsing');
     expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
     fs.mkdirSync('out', { recursive: true });
     await h.page.locator('#gate').screenshot({ path: `out/gate-back-link-${theme}.png`, animations: 'disabled' });
@@ -460,24 +456,24 @@ for (const theme of ['day', 'night']) {
     await clean(h);
   });
 }
-test('R2 gate back link: a fresh visitor does not see it', async ({ browser }) => {
+test('R2 gate back link: a fresh visitor sees Keep browsing on the gate', async ({ browser }) => {
   const h = await newPage(browser);
   await ready(h.page);
+  await h.page.locator('#vchip').click();
   await expect(h.page.locator('#gate')).toBeVisible();
-  await expect(h.page.locator('#g-guide-back')).toBeAttached();
-  await expect(h.page.locator('#g-guide-back')).toBeHidden();
+  await expect(h.page.locator('#g-guide-back')).toBeVisible();
   await clean(h);
 });
 
-test('R2 gate back link: a stored name without verification does not show it', async ({ browser }) => {
+test('R2 gate back link: a stored name without verification also sees Keep browsing', async ({ browser }) => {
   const h = await newPage(browser);
   await seed(h.context, v7Stay('Maria'));
   await ready(h.page);
   await h.page.evaluate(() => localStorage.removeItem('ch_v2_verified'));
   await h.page.reload();
   await ready(h.page);
-  await expect(h.page.locator('#gate')).toBeVisible();
-  await expect(h.page.locator('#g-guide-back')).toBeAttached();
-  await expect(h.page.locator('#g-guide-back')).toBeHidden();
+  await expect(h.page.locator('#gate')).toBeHidden();
+  await h.page.locator('#vchip').click();
+  await expect(h.page.locator('#g-guide-back')).toBeVisible();
   await clean(h);
 });

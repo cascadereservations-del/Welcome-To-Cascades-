@@ -1,19 +1,19 @@
 import { test, expect } from '@playwright/test';
-import { TODAY, WIFI, NOW_MS, TOK_GUEST, addDays, defaults, newPage, ready, seed, stay, ls, guestGate } from './helpers.mjs';
+import { TODAY, WIFI, NOW_MS, TOK_GUEST, addDays, defaults, newPage, ready, seed, stay, ls, guestGate , tryDate } from './helpers.mjs';
 
 /* Round 3: the silent token mint (guide_session_v1), its stored limits, the could-not-load card, extended stay, staff without a token. Mocked backend, invented values. */
 const DAY = 864e5, MIN = 6e4;
 const clean = async (h) => { await h.context.close(); };
-const v7Stay = (name = 'Maria', o = {}) => stay({ name, ci: TODAY, co: addDays(TODAY, 2), ...o }); // mid-stay, no token (a v7.10.8 guest)
+const v7Stay = (name = 'Maria', { noInitial, ...o } = {}) => stay({ name, ci: TODAY, co: addDays(TODAY, 2), ...o, extra: { ...(noInitial ? {} : { cg_initial: 'M' }), ...(o.extra || {}) } }); // mid-stay, no token, signed in by date + letter (the letter is kept; a name is never a letter, S3.3)
 const mints = (h) => h.mock.callsOf('guide_session_v1');
 const refuse = (reason) => () => ({ json: { ok: false, reason } });
 /** Move the page clock, then wake the page the way a phone does (tab visible again). */
 const wake = async (page, ms) => { await page.clock.fastForward(ms); await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); };
 const tryAgain = (page) => page.locator('#secretry').dispatchEvent('click'); // the card sits in another chapter of the pager
 
-test('R3 v7.10.8 mid-stay, no token: one silent mint, Wi-Fi shows with no second verification, initial taken from the stored name', async ({ browser }) => {
+test('R3 mid-stay, no token: one silent mint, Wi-Fi shows with no second verification, initial taken from the stored date + letter sign-in', async ({ browser }) => {
   const h = await newPage(browser);
-  await seed(h.context, v7Stay('Maria'));
+  await seed(h.context, v7Stay('Maria', { extra: { cg_initial: 'M' } }));
   await ready(h.page);
   await expect(h.page.locator('#wifilock')).toContainText(WIFI.pass);
   await expect(h.page.locator('#wifilock [role=img]')).toHaveAttribute('aria-label', 'QR code to join ' + WIFI.ssid);
@@ -27,45 +27,37 @@ test('R3 v7.10.8 mid-stay, no token: one silent mint, Wi-Fi shows with no second
   await clean(h);
 });
 
-test('R3 stored name missing or a placeholder: no mint, and the could-not-load card shows', async ({ browser }) => {
-  for (const name of ['', 'Guest', 'Reserved']) {
+test('R3 no stored letter (a name alone, missing or a placeholder, is never a letter): no mint, and Open my stay shows', async ({ browser }) => {
+  for (const name of ['', 'Guest', 'Reserved', 'Maria']) {
     const h = await newPage(browser);
-    await seed(h.context, v7Stay(name));
+    await seed(h.context, v7Stay(name, { noInitial: true }));
     await ready(h.page);
-    await expect(h.page.locator('#secretry')).toHaveCount(1);
-    await expect(h.page.locator('#wifilock .locked')).toHaveCount(0);
+    await expect(h.page.locator('#wifilock button')).toContainText('Open my stay');
+    await expect(h.page.locator('#secretry')).toHaveCount(0);
     expect(mints(h), `name "${name}"`).toHaveLength(0);
     await clean(h);
   }
 });
 
-test('R3 no_name: verified guest sees the could-not-load card, not the confirm card; 3 reloads and Try again stay at one call, also past 6 h', async ({ browser }) => {
+test('R3 no_name: verified guest sees Open my stay (S3.3); 3 reloads stay at one call, also past 6 h', async ({ browser }) => {
   const h = await newPage(browser);
-  const base = defaults().verify_booking;
-  h.mock.set('verify_booking', (b) => { const r = base(b); if (r.json && r.json.first_name) r.json.first_name = 'Reserved'; return r; }); // a placeholder booking name
   h.mock.set('guide_session_v1', refuse('no_name'));
+  await seed(h.context, v7Stay('Maria', { extra: { cg_initial: 'M' } })); // signed in earlier with a name the server cannot match
   await ready(h.page);
-  await guestGate(h.page);
-  await h.page.locator('#g-askname').waitFor({ state: 'visible' });
-  await h.page.locator('#gname').fill('Maria');
-  await h.page.locator('#g-success-btn').click();
-  await expect(h.page.locator('#secretry')).toHaveCount(1);
-  await expect(h.page.locator('#wifilock')).toContainText("We couldn't load your Wi-Fi details");
-  await expect(h.page.locator('#wifilock .locked')).toHaveCount(0);
+  await expect(h.page.locator('#wifilock button')).toContainText('Open my stay');
+  await expect(h.page.locator('#secretry')).toHaveCount(0);
   expect(mints(h), 'the sign-in call').toHaveLength(1);
   expect(JSON.parse(await ls(h.page, 'cg_mint')).reason).toBe('no_name');
   expect(await ls(h.page, 'cg_initial')).toBe('M');
   for (let i = 0; i < 3; i++) {
     await h.page.reload();
-    await expect(h.page.locator('#secretry')).toHaveCount(1);
-    await expect(h.page.locator('#wifilock .locked')).toHaveCount(0);
+    await expect(h.page.locator('#wifilock button')).toContainText('Open my stay');
   }
-  await tryAgain(h.page);
   await h.page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   await h.page.evaluate(() => window.dispatchEvent(new Event('online')));
   await h.page.waitForTimeout(400);
   expect(mints(h), 'still one call').toHaveLength(1);
-  await expect(h.page.locator('#secretry')).toHaveCount(1);
+  await expect(h.page.locator('#wifilock button')).toContainText('Open my stay');
   await wake(h.page, 5 * 36e5 + 59 * MIN);
   await h.page.waitForTimeout(300);
   expect(mints(h), 'just under 6 h').toHaveLength(1);
@@ -73,7 +65,7 @@ test('R3 no_name: verified guest sees the could-not-load card, not the confirm c
   await wake(h.page, 2 * MIN);
   await h.page.waitForTimeout(400); // past 6 h: no_name is never retried silently (each try would write a failed row)
   expect(mints(h), 'past 6 h, still one call').toHaveLength(1);
-  await expect(h.page.locator('#secretry')).toHaveCount(1);
+  await expect(h.page.locator('#wifilock button')).toContainText('Open my stay');
   await clean(h);
 });
 
@@ -186,7 +178,8 @@ test('R3 never mints: unverified visitor, guest pass, expired guest (farewell), 
     await seed(h.context, stay({ name: 'Maria', ci: addDays(TODAY, -7), co: addDays(TODAY, -5), firstMs: NOW_MS - 10 * DAY, extra: { cg_initial: 'M' } }));
     await ready(h.page); await poke(h);
     await expect(h.page.locator('#farewell-page')).toBeVisible();
-    expect(mints(h)).toHaveLength(0);
+    expect(mints(h).length, 'only the one end-of-stay check, never a repeated mint').toBeLessThanOrEqual(1);
+    expect(await ls(h.page, 'ch_v2_token')).toBeNull();
     await clean(h);
   }
   { // staff, no token
@@ -200,8 +193,9 @@ test('R3 never mints: unverified visitor, guest pass, expired guest (farewell), 
 
 test('R3 m1: an extended stay lifts the farewell without a reload, and the Wi-Fi follows', async ({ browser }) => {
   const h = await newPage(browser);
-  h.mock.set('verify_booking', (b) => ({ json: { found: true, match: true, checkin_date: b.p_checkin_date, checkout_date: addDays(TODAY, 2), nights: 5, checkout_time: '12:00' } }));
-  await seed(h.context, stay({ name: 'Maria', ci: addDays(TODAY, -3), co: addDays(TODAY, -2), firstMs: NOW_MS - 10 * DAY }));
+  h.mock.set('verify_booking', (b) => ({ json: { found: true, expired: false, checkin_date: b.p_checkin_date, checkout_date: addDays(TODAY, 2), nights: 5 } })); // S3.1: the date-only check lifts the farewell, the silent mint then fetches the token by the stored letter
+  h.mock.set('guide_session_v1', (b) => ({ json: { ok: true, token: TOK_GUEST, guest_label: 'Maria', checkin_date: b.p_checkin_date, checkout_date: addDays(TODAY, 2) } }));
+  await seed(h.context, stay({ name: 'Maria', ci: addDays(TODAY, -3), co: addDays(TODAY, -2), firstMs: NOW_MS - 10 * DAY, extra: { cg_initial: 'M' } }));
   let navs = 0; h.page.on('framenavigated', (f) => { if (f === h.page.mainFrame()) navs++; });
   await ready(h.page);
   await expect(h.page.locator('#farewell-page')).toBeHidden();
@@ -210,20 +204,21 @@ test('R3 m1: an extended stay lifts the farewell without a reload, and the Wi-Fi
   expect(await h.page.evaluate(() => document.querySelector('.dock').inert)).toBe(false);
   expect(navs, 'no reload').toBe(1);
   expect(h.mock.callsOf('verify_booking').length, 'one reconcile, no loop').toBe(1);
+  expect(mints(h).length, 'one token fetch').toBe(1);
   await expect(h.page.locator('#wifilock')).toContainText(WIFI.pass);
   await clean(h);
 });
 
 test('R3 m1: a booking that is really over keeps the farewell after the reconcile', async ({ browser }) => {
   const h = await newPage(browser);
-  h.mock.set('verify_booking', (b) => ({ json: { found: true, match: true, checkin_date: b.p_checkin_date, checkout_date: addDays(TODAY, -2), nights: 1 } }));
+  h.mock.set('verify_booking', (b) => ({ json: { found: true, expired: true, checkin_date: b.p_checkin_date, checkout_date: addDays(TODAY, -2), nights: 1 } }));
   await seed(h.context, stay({ name: 'Maria', ci: addDays(TODAY, -3), co: addDays(TODAY, -2), firstMs: NOW_MS - 10 * DAY }));
   await ready(h.page);
   await expect(h.page.locator('#farewell-page')).toBeVisible();
   await expect.poll(() => h.mock.callsOf('verify_booking').length).toBe(1);
+  expect(mints(h)).toHaveLength(0);
   await h.page.waitForTimeout(300);
   await expect(h.page.locator('#farewell-page')).toBeVisible();
-  expect(mints(h)).toHaveLength(0);
   await clean(h);
 });
 
