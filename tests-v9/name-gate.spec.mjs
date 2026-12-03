@@ -257,6 +257,7 @@ test.describe('what the page does with each answer', () => {
       const bw = await wifi.locator('.btn').evaluateAll((l) => l.map((e) => Math.round(e.getBoundingClientRect().width)));
       expect(bw.length).toBe(2);
       expect(bw[0], 'the two buttons share one width').toBe(bw[1]);
+      expect(await h.page.locator('#wifinet .wfv').evaluate((e) => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight))), 'the network name stays on one line').toBe(1);
       await expect(wifi.getByRole('link', { name: 'Message your host' })).toHaveAttribute('href', 'https://www.airbnb.com/guest/messages');
       await expect(wifi.getByRole('button', { name: 'Try another name' })).toBeVisible();
       await closeSheets(h.page);

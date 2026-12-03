@@ -677,6 +677,7 @@ html.thx *{transition:background-color .6s ease,color .6s ease,border-color .6s 
 .gate.gkb .gcard .ghero{height:96px}
 .gate.gkb .gcard .gtag{bottom:2.2rem;font-size:1.05rem}
 #gck-title,#gn-title,#greet,#toast,.waitc p{overflow-wrap:anywhere}
+.wfv{font-size:clamp(1.0625rem,5.6vw,1.4rem);line-height:1.3;margin:0 0 12px;overflow-wrap:anywhere}
 .waitc .wbtn{display:flex;width:100%;max-width:260px;margin:8px auto 0}
 #gn-extra{margin:-6px 0 14px}
 @media(prefers-reduced-motion:reduce){.gate .gspin{display:none}}
@@ -1148,7 +1149,7 @@ html.expired #book,html.expired .dock,html.expired .sheet,html.expired .scrim,ht
 
 <aside class="sheet" id="sh-wifi" role="dialog" aria-modal="true" aria-label="Wi-Fi"><div class="grab"></div>
   <div class="shead"><h2>Wi-Fi</h2><button class="x" data-close aria-label="Close">×</button></div>
-  <div id="wifinet" class="card"><p class="label">NETWORK</p><p class="serif" style="font-size:1.75rem;margin:0 0 12px">WelcomeToCascade-5G</p><button class="btn gold" data-copy="WelcomeToCascade-5G">Copy network</button></div>
+  <div id="wifinet" class="card"><p class="label">NETWORK</p><p class="serif wfv">WelcomeToCascade-5G</p><button class="btn gold" data-copy="WelcomeToCascade-5G">Copy network</button></div>
   <div id="wifilock"></div>
   <p class="muted">Fibre broadband, with backup power so it stays on through a brownout. The TV is ready with Netflix, YouTube Premium and Samsung TV Plus.</p>
 </aside>
@@ -1491,7 +1492,7 @@ function renderLocks(){const ok=(G.ver&&!G.expired&&!isExpired())||!!sget(SK.ADM
  if(!sc){$('#wifilock').innerHTML=fetching;
   loadSecrets().then(x=>{if(x||!sget('ch_v2_token'))renderLocks();else $('#wifilock').innerHTML=noLoad})}
  else{const qr=wifiQR(sc.wifi_ssid||'',sc.wifi_password);
-  $('#wifilock').innerHTML=`<div class="card c">${qr?`<div class="qrbox" role="img" aria-label="QR code to join ${esc(sc.wifi_ssid||'the Wi-Fi')}">${qr}</div><p class="muted" style="margin:8px auto 0;font-size:.875rem">Point your camera at the code to join</p>`:''}</div><div class="card"><p class="label">PASSWORD</p><p class="serif brk" style="font-size:1.75rem;margin:0 0 12px">${esc(sc.wifi_password)}</p><button class="btn gold" data-copy="${esc(sc.wifi_password)}">Copy password</button></div>`;revalSecrets()}
+  $('#wifilock').innerHTML=`<div class="card c">${qr?`<div class="qrbox" role="img" aria-label="QR code to join ${esc(sc.wifi_ssid||'the Wi-Fi')}">${qr}</div><p class="muted" style="margin:8px auto 0;font-size:.875rem">Point your camera at the code to join</p>`:''}</div><div class="card"><p class="label">PASSWORD</p><p class="serif brk wfv">${esc(sc.wifi_password)}</p><button class="btn gold" data-copy="${esc(sc.wifi_password)}">Copy password</button></div>`;revalSecrets()}
  $('#locklock').innerHTML=doorGuide}
 document.addEventListener('click',e=>{if(e.target.id!=='secretry')return;
  if(!sget('ch_v2_token')){ /* no token: staff re-open the code step (the code is never stored); a guest runs the rate-limited silent mint */
