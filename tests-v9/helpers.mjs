@@ -41,6 +41,12 @@ export function defaults() {
       : json({ ok: false }),
     guide_staff_session_v1: (b) => (b.p_code === '4242' ? json({ ok: true, users: ['Lloyd', 'Marifel', 'Honey', 'Others'], token: TOK_STAFF }) : json({ ok: false })),
     verify_admin_pin: (b) => (b.p_code === '4242' ? json({ ok: true, users: ['Lloyd', 'Marifel', 'Honey', 'Others'] }) : json({ ok: false })),
+    // guide access: with the server switches off these answer nothing (contracts.md, as built)
+    guide_device_enrol_v1: () => json({ ok: true }),
+    guide_device_open_v1: () => json({ ok: true, state: 'guest' }),
+    guide_device_forget_v1: () => json({ ok: true }),
+    guide_staff_device_request_v1: () => json({ ok: true }),
+    guide_staff_device_v1: () => json({ ok: false }),
     'weather-proxy': () => json(WX),
   };
 }

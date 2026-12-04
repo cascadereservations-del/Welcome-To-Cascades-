@@ -27,7 +27,7 @@ test.describe('first open', () => {
       await expect(h.page.locator('#gn-sub')).toHaveText('We’re so glad you’re here.May we have your name, please?');
       await expect(h.page.getByLabel('NAME ON THE BOOKING')).toBeVisible();
       await expect(h.page.locator('#gn')).toHaveAttribute('placeholder', 'Your first name');
-      await expect(h.page.locator('#gn-note')).toHaveText('Kindly use the name on your booking. We use it only to find your stay.');
+      await expect(h.page.locator('#gn-note')).toHaveText('Kindly use the name on your booking. We use it to find your stay and to remember this phone for your next visit.');
       await expect(h.page.getByRole('button', { name: 'Open my guide' })).toBeVisible();
       await expect(h.page.getByRole('button', { name: 'Staff · Admin' })).toBeVisible();
       await expect(h.page.locator('#gn-extra')).toBeHidden();
@@ -386,8 +386,8 @@ test.describe('what the page does with each answer', () => {
     await expect(h.page.locator('#g-admin-link')).toBeHidden();
     expect(await ls(h.page, 'cg_nstate')).toBe('closed');
     await h.page.reload();
-    await expect(h.page.getByRole('heading', { name: 'Let’s try once more' })).toBeVisible(); // closed stays closed on reload, no more checks
-    expect(h.mock.callsOf('guide_name_check_v1').length).toBe(1);
+    await expect(h.page.getByRole('heading', { name: 'Let’s try once more' })).toBeVisible(); // closed stays closed on reload
+    expect(h.mock.callsOf('guide_name_check_v1').length, 'guide access: a closed phone asks once on each open (the first check came from the quiet clock, the reload asks once)').toBe(2);
     await fillGo(h.page, 'Maria');
     await expect(h.page.locator('#toast')).toHaveText('Welcome, Maria');
     await clean(h);

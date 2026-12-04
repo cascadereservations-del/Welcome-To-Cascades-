@@ -248,7 +248,7 @@ test('R3 the first load has no console error and the font stylesheet is requeste
   const h = await newPage(browser, { gate: false });
   await ready(h.page);
   expect(await h.page.locator('link[href*="fonts.googleapis.com/css2"]').getAttribute('crossorigin')).not.toBeNull();
-  expect(await h.page.title()).toBe('Cascade Guest Guide v9.2');
+  expect(await h.page.title()).toBe('Cascade Guest Guide v9.3');
   expect(h.errors).toEqual([]);
   expect(h.consoleErrors).toEqual([]);
   await clean(h);
