@@ -1839,7 +1839,8 @@ function passSet(v){const ms=typeof v==='string'?Date.parse(v):NaN,now=Date.now(
 function passAfter(){personalise();renderLocks();passNote()}
 function passFill(){const u=fmtWT(passMs());$('#gpass-sub').innerHTML=`Your host has opened the guide for you until <b>${esc(u.wd+' '+u.d+' '+u.m+', '+u.t)}</b>.<br>To keep your access for your whole stay, kindly send your host a short message so we can confirm your booking.`}
 /* the notice: once each time the guide opens while the pass is live (not over a box the guest is using) */
-function passNote(){if(passShown||!passLive()||!$('#gate').hidden)return;passShown=true;closeAll();passFill();showGate('pass')}
+function passNote(){if(passShown||!passLive()||!$('#gate').hidden||$('.sheet.on'))return; /* a sheet the guest has open is not closed for it: the notice waits for the next quiet moment */
+ passShown=true;closeAll();passFill();showGate('pass')}
 /* the slim line in #notice while the pass lasts */
 function passLine(){const nt=$('#notice');
  if(!passLive()){if(nt.dataset.pass){delete nt.dataset.pass;nt.setAttribute('href','#farewell');nt.removeAttribute('role');nt.removeAttribute('tabindex')}return}
@@ -1884,7 +1885,8 @@ async function dvStaff(){const k=DV.s();if(!k||dvSBusy||navigator.onLine===false
 /* after the staff code and a picked name: ask once, quietly, for this phone to be remembered (an admin approves) */
 async function dvStaffAsk(name){if(DV.s())return;const tok=sget('ch_v2_token');if(typeof tok!=='string'||!tok)return;let d=null;
  try{d=await rpc('guide_staff_device_request_v1',{p_token:tok,p_name:String(name||'').slice(0,60)},8000)}catch(e){return}
- if(d&&d.ok===true&&DEV_KEY.test(d.dev||'')&&sget(SK.ADMIN)&&!DV.s()){store.set('cg_sd',d.dev);setTimeout(()=>toast('We’ve asked an admin to remember this phone.'),1900)}}
+ if(d&&d.ok===true&&DEV_KEY.test(d.dev||'')&&sget(SK.ADMIN)&&!DV.s()){store.set('cg_sd',d.dev);setTimeout(()=>toast('We’ve asked an admin to remember this phone.'),1900)}
+ else if(d&&d.ok===true&&DEV_KEY.test(d.dev||''))dvSend(d.dev)} /* signed out (or keyed) while the call was out: the request key is given straight back */
 /* a remembered guest phone opens the stay that is open now (never an older one); the answer goes through nsStay like a name match */
 const dvGuestOk=()=>!!DV.g()&&!sget(SK.ADMIN)&&(!sget(SK.VER)||isExpired())&&!guestPass.has()&&!(NS.has()&&NS.st()==='blocked')&&navigator.onLine!==false;
 async function dvGuest(){if(!dvGuestOk()||dvGBusy)return false;const k=DV.g();dvGBusy=true;let d=null;
@@ -1892,15 +1894,15 @@ async function dvGuest(){if(!dvGuestOk()||dvGBusy)return false;const k=DV.g();dv
  dvGBusy=false;if(!d||d.ok!==true||d.state!=='active'||typeof d.token!=='string'||!d.token||DV.g()!==k||!dvGuestOk())return false;
  const typed=String(d.first_name||'').trim().replace(/\s+/g,' ').slice(0,40),first=nsFirst(typed);
  NS.set({typed,pass:nsPass(d),st:'ok',at:Date.now()}); /* the answered first name stands in for the typed one, so the quiet check keeps working */
- nsStay(d,'approved',false,PLACE.includes(first.toLowerCase())||first.length<2?'Welcome back':`Welcome back, ${first}`);nsSchedule();return true}
-function dvWait(){if(!$('#farewell-page').hidden)hideFarewell();showGate('checking');$('#gck-title').textContent='Welcome back';$('#gck-sub').textContent='One moment while we open your stay.'}
+ nsStay(d,'device',false,PLACE.includes(first.toLowerCase())||first.length<2?'Welcome back':`Welcome back, ${first}`);nsSchedule();return true}
+function dvWait(){if(!$('#farewell-page').hidden)hideFarewell();showGate('checking');$('#gck-title').textContent='Welcome back';$('#gck-sub').textContent='One moment, please.'}
 /* open: the page as today first; a phone key then gets one call (staff key first, then guest key), under the same "Welcome back" card when the name page or the farewell would have shown */
 function dvBoot(){updateGate();dvRetry();
  if(sget(SK.ADMIN)){if(DV.s()&&!sget('ch_v2_token'))dvStaff();return}
  const s=!!DV.s()&&navigator.onLine!==false,g=dvGuestOk();if(!s&&!g)return;
  if((!$('#gate').hidden&&!$('#g-name').hidden)||!$('#farewell-page').hidden)dvWait();
  dvPending=true; /* the old stay is not re-checked until the key has had its say */
- (async()=>{let ok=false;try{ok=(s&&await dvStaff())||(g&&await dvGuest())}finally{dvPending=false}
+ (async()=>{let ok=false;try{ok=s?await dvStaff():(g&&await dvGuest())}finally{dvPending=false}
   if(ok)return;if(!$('#gate').hidden&&!$('#g-checking').hidden)updateGate();maybeReconcile()})()}
 
 /* ---------- farewell page (expired stay) ---------- */
@@ -2131,7 +2133,7 @@ const mark=()=>{if(!book.clientWidth)return;const i=Math.round(book.scrollLeft/b
 let tm;book.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(mark,80)},{passive:true});
 const scrim=$('#scrim');let last=null;
 const closeAll=()=>{$$('.sheet.on').forEach(s=>s.classList.remove('on'));document.body.classList.remove('open-s');const gv=!$('#gate').hidden;book.inert=gv;$('.dock').inert=gv;if(last){if(!gv)last.focus();last=null}}; /* the guide behind the name gate stays inert (Escape included) */
-const open=(n,src)=>{const was=$('.sheet.on');closeAll();if(n==='verify'){if(passLive()){passShown=true;passFill();showGate('pass');return}vOrig={sheet:was?was.id.slice(3):null,from:src&&src.closest&&src.closest('.locked')?'lock':'gate'};showGate('name',{mode:NS.has()?'another':'first'});return}const s=$('#sh-'+n);if(!s)return;last=document.activeElement;s.classList.add('on');document.body.classList.add('open-s');if(MAPS[n])mapOpen(n);book.inert=true;$('.dock').inert=true;s.querySelector('.x').focus()};
+const open=(n,src)=>{const was=$('.sheet.on');closeAll();if(n==='verify'){if(passLive()&&!(src&&src.closest&&src.closest('.waitc'))){passShown=true;passFill();showGate('pass');return}vOrig={sheet:was?was.id.slice(3):null,from:src&&src.closest&&src.closest('.locked')?'lock':'gate'};showGate('name',{mode:NS.has()?'another':'first'});return}const s=$('#sh-'+n);if(!s)return;last=document.activeElement;s.classList.add('on');document.body.classList.add('open-s');if(MAPS[n])mapOpen(n);book.inert=true;$('.dock').inert=true;s.querySelector('.x').focus()};
 /* ---------- live map apps (Nearby, Dining): the iframe is created only when its sheet is open and Live is showing ---------- */
 const MAPS={nearby:{u:'https://cascadereservations-del.github.io/Nearby-POIS/',p:'np',t:'Live map of nearby places'},dmap:{u:'https://cascadereservations-del.github.io/Cascade-Dining-Map-/',p:'dp',t:'Live map of dining places'}};
 function mapOpen(k){const m=MAPS[k];mapTab(k,k==='dmap'?'live':(m.user&&m.tab?m.tab:(navigator.onLine?'live':'off')))}

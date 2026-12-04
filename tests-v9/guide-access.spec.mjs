@@ -21,6 +21,7 @@ const passSecrets = (h) => h.mock.set('guide_secrets_v1', (b) => (b.p_token === 
 const staffAnswer = (h, name = 'Lloyd') => h.mock.set('guide_staff_device_v1', (b) => (b.p_dev === KEY ? { json: { ok: true, token: TOK_STAFF, expires_at: new Date(NOW_MS + 12 * 3600e3).toISOString(), name } } : { json: { ok: false } }));
 const openAnswer = (h, extra = {}) => h.mock.set('guide_device_open_v1', (b) => (b.p_dev === KEY ? { json: nameStay(extra) } : { json: { ok: true, state: 'guest' } }));
 const toastText = (h) => h.page.locator('#toast');
+const hideAndShow = async (page) => { for (const v of [true, false]) await page.evaluate((x) => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => x }); document.dispatchEvent(new Event('visibilitychange')); }, v); };
 const WIDTHS = [[320, 700], [375, 760], [375, 667]];
 
 test.describe('the pass: notice and slim line', () => {
@@ -418,7 +419,7 @@ test.describe('a remembered staff phone', () => {
     await clean(h);
   });
 
-  test('GA27 staff key not approved yet (waiting) or unknown: the guest key is tried, then the name page', async ({ browser }) => {
+  test('GA27 staff key not approved yet (waiting) or unknown: one call only (staff key), then the name page', async ({ browser }) => {
     const h = await newPage(browser, { gate: false });
     await seed(h.context, { cg_sd: KEY, cg_rd: KEY2 });
     h.mock.set('guide_staff_device_v1', () => ({ json: { ok: false, waiting: true } }));
@@ -426,7 +427,7 @@ test.describe('a remembered staff phone', () => {
     await ready(h.page);
     await expect(h.page.getByRole('heading', { name: 'Welcome to Your Sanctuary' })).toBeVisible();
     expect(calls(h, 'guide_staff_device_v1').length).toBe(1);
-    expect(calls(h, 'guide_device_open_v1').length).toBe(1);
+    expect(calls(h, 'guide_device_open_v1').length, 'never both keys in one open (plan)').toBe(0);
     expect(await ls(h.page, 'ch_v2_isAdmin')).toBeNull();
     expect(await ls(h.page, 'cg_sd')).toBe(KEY);
     await clean(h);
@@ -528,6 +529,79 @@ test.describe('switches off: the page behaves as today', () => {
     await ready(h.page);
     await expect(h.page.locator('#gn-note')).toHaveText('Kindly use the name on your booking. We use it to find your stay and to remember this phone for your next visit.');
     await expect(h.page.locator('#signout')).toHaveText('Sign out and forget this phone');
+    await clean(h);
+  });
+});
+
+test.describe('fix round 1', () => {
+  test('GA36 GB-2 the Welcome back card promises nothing it may not do: "One moment, please."', async ({ browser }) => {
+    const h = await newPage(browser, { gate: false });
+    await seed(h.context, { cg_rd: KEY });
+    h.mock.set('guide_device_open_v1', async () => { await sleep(900); return { json: { ok: true, state: 'guest' } }; });
+    await ready(h.page);
+    await expect(h.page.locator('#g-checking')).toBeVisible();
+    await expect(h.page.locator('#gck-title')).toHaveText('Welcome back');
+    await expect(h.page.locator('#gck-sub')).toHaveText('One moment, please.');
+    await clean(h);
+  });
+
+  test('GA37 GB-3 with a pass live, "Try another name" on a wait card shows the name box', async ({ browser }) => {
+    const h = await newPage(browser, { gate: false });
+    await seed(h.context, nameSeed());
+    h.mock.set('guide_name_check_v1', passAnswer(20));
+    await ready(h.page);
+    await h.page.getByRole('button', { name: 'Continue to my guide' }).click();
+    await h.page.evaluate(() => { const d = document.createElement('div'); d.className = 'card c waitc'; d.innerHTML = '<button class="btn wbtn" id="tmp-try" data-open="verify">Try another name</button>'; document.body.appendChild(d); document.querySelector('#tmp-try').click(); });
+    await expect(h.page.locator('#g-name')).toBeVisible();
+    await expect(h.page.locator('#g-pass')).toBeHidden();
+    await expect(h.page.locator('#gn')).toBeVisible();
+    await clean(h);
+  });
+
+  test('GA38 GB-5 the staff request key is handed back when the phone signs out while the call is out', async ({ browser }) => {
+    const h = await newPage(browser, { gate: false });
+    h.mock.set('guide_staff_device_request_v1', async () => { await sleep(1200); return { json: { ok: true, dev: KEY } }; });
+    h.mock.set('guide_device_forget_v1', () => ({ json: { ok: true } }));
+    await ready(h.page);
+    await h.page.locator('#g-admin-link').click();
+    await h.page.locator('#gpw').fill('4242');
+    await h.page.locator('#g-pw-go').click();
+    await h.page.locator('[data-aid="Lloyd"]').click();
+    await expect(h.page.locator('#gate')).toBeHidden();
+    await h.page.evaluate(() => document.querySelector('#signout').click());
+    await expect.poll(() => calls(h, 'guide_device_forget_v1').map((c) => c.body)).toEqual([{ p_dev: KEY }]);
+    expect(await ls(h.page, 'cg_sd')).toBeNull();
+    await clean(h);
+  });
+
+  test('GA39 GB-7 a phone-key open is tracked as method "device", not "approved"', async ({ browser }) => {
+    const h = await newPage(browser, { gate: false });
+    await h.context.addInitScript(() => { window.__cgTrk = { host: true, webdriver: true }; });
+    await seed(h.context, { cg_rd: KEY });
+    const batches = [];
+    h.mock.set('guide_track_v1', (b) => { batches.push(b); return { json: { ok: true, stored: (b.p_events || []).length } }; });
+    openAnswer(h);
+    await ready(h.page);
+    await expect(toastText(h)).toHaveText('Welcome back, Maria');
+    await h.page.waitForTimeout(300);
+    await hideAndShow(h.page);
+    const vo = () => batches.flatMap((b) => b.p_events).filter((e) => e.name === 'verify_ok');
+    await expect.poll(() => vo().length).toBeGreaterThanOrEqual(1);
+    expect(vo().map((e) => e.meta.method)).toEqual(['device']);
+    await clean(h);
+  });
+
+  test('GA40 GB-8 a pass found while the guest reads a sheet does not close the sheet', async ({ browser }) => {
+    const h = await newPage(browser, { gate: false });
+    await seed(h.context, nameSeed());
+    h.mock.set('guide_name_check_v1', async () => { await sleep(1500); return { json: { ok: true, state: 'guest', pass_until: passUntil(20) } }; });
+    await ready(h.page);
+    await h.page.evaluate(() => document.querySelector('[data-open="help"]').click());
+    await expect(h.page.locator('#sh-help.on')).toHaveCount(1);
+    await expect.poll(() => calls(h, 'guide_name_check_v1').length).toBe(1);
+    await h.page.waitForTimeout(2200);
+    await expect(h.page.locator('#sh-help.on')).toHaveCount(1);
+    await expect(h.page.locator('#g-pass')).toBeHidden();
     await clean(h);
   });
 });
