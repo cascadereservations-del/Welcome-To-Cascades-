@@ -345,12 +345,12 @@ test.describe('F10 nothing private stays in the page after a block', () => {
 });
 
 test.describe('F11 and F12 version and words', () => {
-  test('R1-19 the title says v9.2, the same as the events version', async ({ browser }) => {
+  test('R1-19 the title says v9.3, the same as the events version', async ({ browser }) => {
     const h = await newPage(browser, { gate: false });
     await ready(h.page);
-    expect(await h.page.title()).toBe('Cascade Guest Guide v9.2');
+    expect(await h.page.title()).toBe('Cascade Guest Guide v9.3');
     const fs = await import('node:fs');
-    expect(fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8')).toContain("GVER='9.2'");
+    expect(fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8')).toContain("GVER='9.3'");
     await clean(h);
   });
 
