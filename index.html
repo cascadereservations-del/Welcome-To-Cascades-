@@ -20,7 +20,7 @@ window.__cgHm={take:function(){var p=P;P=null;return p},peek:function(){return !
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=Pinyon+Script&family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet" crossorigin>
 <style>
 /* VOICE: a gracious host's handwritten welcome; warm, unhurried, kind.
-   IDEA: a six-chapter picture-book magazine that opens on a welcome poster with your letter.
+   IDEA: a seven-chapter picture-book magazine that opens on a welcome poster with your letter.
    PICTURE: the house's own photos, slow cross-fading covers, photo-backed amenity tiles, a featured postcard.
    COLOUR and TYPE: Mahogany #1C1006, Champagne Gold #C9963A, Warm Cream #F7F2E8; Cormorant Garamond + Raleway, Pinyon Script for signatures.
    LAYOUT: centred editorial headings, page swipe between chapters, cards in calm grids, dot pill + index, concierge bell. */
@@ -880,8 +880,8 @@ html.expired #book,html.expired .dock,html.expired .sheet,html.expired .scrim,ht
 #sh-help .cta{display:grid;grid-template-columns:1fr 1fr}#sh-help .cta .gold{grid-column:1/-1}
 #wifilock+.muted{margin-top:16px}#sh-wifi b,#sh-wifi h3,#sh-wifi p{overflow-wrap:anywhere}
 .ch p a[href^="tel:"],td a[href^="tel:"]{display:inline-flex;align-items:center;min-height:44px}
-/* ---------- Welcome, two sections (approved mockup, 22 Dec 2026): the letter on linen, then settle in by lamplight. Fixed evening look in both themes. ---------- */
-#welcome{padding-bottom:0;background:#1d1207}
+/* ---------- Welcome and Settle In, two tabs (approved mockup, 22 Dec 2026): the letter on linen, then the quiet by lamplight. Fixed evening look in both themes. ---------- */
+#welcome{padding-bottom:0;background:#e5dbcd}#settle{padding-bottom:0;background:#1d1207}
 .wl{background:#e5dbcd;color:#1c1006}
 .wl :focus-visible{outline-color:#35210f}
 .wlp{--iw:147.5vw;position:relative;overflow:hidden;padding:98px 34px calc(var(--iw)*.412 + 16px);text-align:center;color:#fffaf0}
@@ -900,14 +900,14 @@ html.gp .wli i,body:has(#gate:not([hidden])) .wli i{background-image:none} /* be
 .wlp .sc{display:block;font:400 min(3.25rem,13.4vw)/1.04 "Pinyon Script",cursive}
 .wlp .cp{display:block;font-size:min(3.375rem,13.8vw);line-height:.945;letter-spacing:.02em;max-width:6.4em;margin:0 auto}
 .wlp .hi{font:italic 500 1.3125rem/1.25 "Cormorant Garamond",serif;margin:6px 0 0;text-shadow:0 1px 8px rgba(20,16,12,.6)}
-.letter{max-width:36rem;margin:0 auto;padding:18px 34px 72px;text-align:center}
+.letter{max-width:36rem;margin:0 auto;padding:18px 34px 124px;text-align:center}
 .letter p{font:500 1.1875rem/1.475 "Cormorant Garamond",serif;margin:0 auto 12px;max-width:34ch;text-wrap:pretty}
 .letter .dear{font-style:italic;font-size:1.6875rem;line-height:1.26;color:#6b4a14;margin-bottom:10px;overflow-wrap:anywhere}
 .letter .sig{font:400 2.625rem/1.05 "Pinyon Script",cursive;color:#6b4a14;margin-top:18px}
 .letter .team{font:italic 500 1.1875rem/1.475 "Cormorant Garamond",serif;color:#55432f}
 .wlb{display:flex;align-items:center;justify-content:center;width:212px;min-height:52px;margin:22px auto 0;border:0;border-radius:12px;background:#35210f;color:#fffaf0;font:600 .9375rem Raleway,sans-serif;letter-spacing:.06em;transition:background-color .2s,transform .15s}
 .wlb:hover{background:#4a3018}.wlb:active{transform:scale(.98)}
-.wc{--ink:#fffaf0;--soft:#eadfcb;--goldt:#f2d79c;--ico:#f6dfa8;position:relative;overflow:hidden;overflow:clip;padding:284px 26px 130px;color:#fffaf0;background:repeating-linear-gradient(90deg,#2b1c0e 0,#35230f 3px,#2d1d0e 7px,#1d1207 9px,#2b1c0e 10px)}
+.wc{--ink:#fffaf0;--soft:#eadfcb;--goldt:#f2d79c;--ico:#f6dfa8;position:relative;min-height:100vh;min-height:100dvh;overflow:hidden;overflow:clip;padding:284px 26px 130px;color:#fffaf0;background:repeating-linear-gradient(90deg,#2b1c0e 0,#35230f 3px,#2d1d0e 7px,#1d1207 9px,#2b1c0e 10px)}
 .wc>*{position:relative}
 .wc::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#1d1207 560px,rgba(29,18,7,.5) 700px,rgba(29,18,7,.42))}
 .wcp{--lw:max(747px,125vw);position:absolute;left:0;right:0;top:0;height:calc(var(--lw)*.75);overflow:hidden}
@@ -997,6 +997,7 @@ html.gp .wli i,body:has(#gate:not([hidden])) .wli i{background-image:none} /* be
 .wfqr{display:flex;align-items:center;gap:18px;padding:18px 0}.wfqr .qrbox{width:128px;margin:0;flex:none}@media(max-width:359.98px){.wfbox{padding:6px 14px}.wfrow{gap:8px}.wfrow .btn{padding:8px 13px}.wfqr{gap:12px}.wfqr .qrbox{width:104px}#sh-wifi .wfv{font-size:.875rem}}.wfqr b{display:block;margin-bottom:4px}.wfqr p{margin:0;font-size:.875rem;line-height:1.5}
 .wfv{font-family:Raleway,sans-serif;font-weight:600;font-size:clamp(.9375rem,4.2vw,1.1875rem);font-variant-numeric:lining-nums} /* a password must read letter by letter: no old-style 1 that looks like I */
 /* sheet buttons: a close mark you can see, loose topic chips, full-size number links */
+@media(max-width:350px){.dots .dot[aria-current=true]::after{width:17px}}
 html:not(.kb) .ch:focus-visible{outline:none} /* the browser focuses a chapter by itself on load; its ring waits for a real key press */
 .sheet .x{font-size:0;position:relative}.sheet .x::before{content:"";position:absolute;inset:0;margin:auto;width:16px;height:16px;background:linear-gradient(currentColor,currentColor) center/100% 2px no-repeat,linear-gradient(currentColor,currentColor) center/2px 100% no-repeat;transform:rotate(45deg)}
 #htopic{width:auto;gap:8px;padding:0;background:none;border:0;box-shadow:none;border-radius:0;margin-bottom:14px}
@@ -1010,8 +1011,7 @@ html:not(.kb) .ch:focus-visible{outline:none} /* the browser focuses a chapter b
 <main class="book" id="book" aria-label="Guest guide chapters">
 
 <!-- 1 WELCOME POSTER -->
-<section class="ch" id="welcome" aria-label="Chapter 1 of 6: Welcome">
-  <!-- section 1: the letter -->
+<section class="ch" id="welcome" aria-label="Chapter 1 of 7: Welcome">
   <div class="wl">
     <div class="wlp">
       <div class="wli dim" aria-hidden="true"><i></i></div><div class="wln" aria-hidden="true"></div><div class="wlf" aria-hidden="true"></div>
@@ -1027,18 +1027,21 @@ html:not(.kb) .ch:focus-visible{outline:none} /* the browser focuses a chapter b
       <p>Whether you're here for work or for rest, we hope you find the quiet you came for. This home is yours to enjoy.</p>
       <p>Everything you need is just below.</p>
       <div class="sig">Marifel</div><div class="team">&amp; The Cascade Team</div>
-      <button type="button" class="wlb" id="cue">SETTLE IN</button>
+      <button type="button" class="wlb" id="cue" data-ch="settle">SETTLE IN</button>
     </article>
   </div>
-  <!-- section 2: settle in -->
-  <div class="wc" id="qs">
+</section>
+
+<!-- 2 SETTLE IN -->
+<section class="ch" id="settle" aria-label="Chapter 2 of 7: Settle in">
+  <div class="wc">
     <div class="wcp" aria-hidden="true"><i data-lz="1" data-bg="url(img/welcome-lamp.webp)" style="background-image:none"></i></div>
     <img class="wcl" data-lz="1" data-src="img/logo-light.png" alt="" width="138" height="118">
     <div class="wch"><h2>Settle into <br>the quiet</h2><p id="wc-sub">Everything for your stay, only a tap away.</p></div>
     <div class="wcb">
       <div class="stay" id="stayline"></div>
       <button type="button" class="vchip" id="vchip" data-open="verify" hidden>Confirm to see Wi-Fi and stay</button>
-      <a class="notice" id="notice" href="#farewell" data-ch="5" hidden></a>
+      <a class="notice" id="notice" href="#farewell" data-ch="farewell" hidden></a>
       <div class="wq">
         <button data-open="wifi"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/></svg>Wi-Fi</button>
         <button data-open="arrive" id="qarrive"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Getting here</button>
@@ -1049,9 +1052,9 @@ html:not(.kb) .ch:focus-visible{outline:none} /* the browser focuses a chapter b
       <p class="wcn">Arriving early or staying a little longer? Just ask. Early <span class="nb">check-in</span> is ₱100 per hour and late <span class="nb">check-out</span> ₱200 per hour, whenever the calendar allows.</p>
       <h3>Out and about</h3><p class="wci" id="out-intro">A tap away, whenever you're ready.</p>
       <div class="wr">
-        <button type="button" data-ch="2"><span class="e" aria-hidden="true" data-ic="map"></span><span><b>Nearby places</b><small>The Cascade Guide to General Santos City</small></span><svg class="ar" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
-        <button type="button" data-ch="3"><span class="e" aria-hidden="true" data-ic="utensils"></span><span><b>Restaurants nearby</b><small>The Cascade Table</small></span><svg class="ar" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
-        <button type="button" data-ch="4"><span class="e" aria-hidden="true" data-ic="scooter"></span><span><b>Order food</b><small>Grab, GrabMart and foodpanda</small></span><svg class="ar" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+        <button type="button" data-ch="city"><span class="e" aria-hidden="true" data-ic="map"></span><span><b>Nearby places</b><small>The Cascade Guide to General Santos City</small></span><svg class="ar" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+        <button type="button" data-ch="table"><span class="e" aria-hidden="true" data-ic="utensils"></span><span><b>Restaurants nearby</b><small>The Cascade Table</small></span><svg class="ar" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+        <button type="button" data-ch="orderin"><span class="e" aria-hidden="true" data-ic="scooter"></span><span><b>Order food</b><small>Grab, GrabMart and foodpanda</small></span><svg class="ar" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
         <a id="grabtaxi" href="https://www.grab.com/ph/transport/taxi/"><span class="e" aria-hidden="true" data-ic="car"></span><span><b>Hail a GrabTaxi</b><small>Opens the Grab app · choose GrabTaxi, not GrabCar</small></span><svg class="ar" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></a>
       </div>
       <div class="qm">
@@ -1066,8 +1069,8 @@ html:not(.kb) .ch:focus-visible{outline:none} /* the browser focuses a chapter b
 </section>
 
 <!-- 2 THE HOUSE -->
-<section class="ch" id="house" aria-label="Chapter 2 of 6: The House">
-  <div class="cover"><div class="slides" data-slides="exterior,bedroom,kitchen,living,bath"></div><div><span class="kicker">CHAPTER 2 OF 6</span><h1>The House</h1><p class="lede" id="lede-house">Hotel comfort, home warmth, in every corner.</p></div></div>
+<section class="ch" id="house" aria-label="Chapter 3 of 7: The House">
+  <div class="cover"><div class="slides" data-slides="exterior,bedroom,kitchen,living,bath"></div><div><span class="kicker">CHAPTER 3 OF 7</span><h1>The House</h1><p class="lede" id="lede-house">Hotel comfort, home warmth, in every corner.</p></div></div>
   <div class="band" id="house-amenities"><div class="wrap">
     <div class="head rv"><div class="orn">✦</div><h3>Curated for your comfort</h3><p class="intro">Everything here was chosen so you can simply arrive and rest.</p></div>
     <div class="amen" id="amen"></div>
@@ -1113,8 +1116,8 @@ html:not(.kb) .ch:focus-visible{outline:none} /* the browser focuses a chapter b
 </section>
 
 <!-- 3 CITY -->
-<section class="ch" id="city" aria-label="Chapter 3 of 6: The Cascade Guide to General Santos">
-  <div class="cover"><div class="slides" data-slides="highlands,fishport,lakesebu,gumasa,sanchez"></div><div><span class="kicker">CHAPTER 3 OF 6</span><h1>The Cascade Guide to General Santos</h1><p class="lede" id="lede-city">The Tuna Capital, at an unhurried pace.</p></div></div>
+<section class="ch" id="city" aria-label="Chapter 4 of 7: The Cascade Guide to General Santos">
+  <div class="cover"><div class="slides" data-slides="highlands,fishport,lakesebu,gumasa,sanchez"></div><div><span class="kicker">CHAPTER 4 OF 7</span><h1>The Cascade Guide to General Santos</h1><p class="lede" id="lede-city">The Tuna Capital, at an unhurried pace.</p></div></div>
   <div class="band soft" id="city-around"><div class="wrap">
     <div class="head rv"><div class="orn">✦</div><h3>Getting around</h3><p class="intro">Two easy ways to see the city.</p></div>
     <div class="grid">
@@ -1131,8 +1134,8 @@ html:not(.kb) .ch:focus-visible{outline:none} /* the browser focuses a chapter b
 </section>
 
 <!-- 4 DINING -->
-<section class="ch" id="table" aria-label="Chapter 4 of 6: Cascade Table">
-  <div class="cover"><div class="slides" data-slides="ranchero-main,soluna-courtyard,ranchero-plate,sevenmonkeys-drink,edsai-room"></div><div><span class="kicker">CHAPTER 4 OF 6</span><h1>Cascade Table</h1><p class="lede" id="lede-table">From a slow morning coffee to a table worth remembering.</p><div class="cta" style="justify-content:center"><button type="button" class="btn glass" data-open="dmap"><span data-ic="utensils"></span>Restaurants near Cascade</button><a class="btn glass" href="https://www.google.com/maps/search/cafes/@6.1545469,125.1852321,15z"><span data-ic="coffee"></span>Cafés nearby</a></div></div></div>
+<section class="ch" id="table" aria-label="Chapter 5 of 7: Cascade Table">
+  <div class="cover"><div class="slides" data-slides="ranchero-main,soluna-courtyard,ranchero-plate,sevenmonkeys-drink,edsai-room"></div><div><span class="kicker">CHAPTER 5 OF 7</span><h1>Cascade Table</h1><p class="lede" id="lede-table">From a slow morning coffee to a table worth remembering.</p><div class="cta" style="justify-content:center"><button type="button" class="btn glass" data-open="dmap"><span data-ic="utensils"></span>Restaurants near Cascade</button><a class="btn glass" href="https://www.google.com/maps/search/cafes/@6.1545469,125.1852321,15z"><span data-ic="coffee"></span>Cafés nearby</a></div></div></div>
   <div class="band soft"><div class="wrap">
     <div class="head rv"><div class="orn">✦</div><p class="intro">Our own favourites, chosen with care.</p><p class="muted" style="font-size:0.875rem;margin:12px 0 0"><span class="band-p">₱</span> under ₱300 a head · <span class="band-p">₱₱</span> ₱300 to ₱700 · <span class="band-p">₱₱₱</span> ₱700 to ₱1,500 · <span class="band-p">₱₱₱₱</span> above ₱1,500</p></div>
     <div class="filters" id="dfilter" role="group" aria-label="Filter dining"></div>
@@ -1144,10 +1147,10 @@ html:not(.kb) .ch:focus-visible{outline:none} /* the browser focuses a chapter b
 </section>
 
 <!-- 5 ORDER IN -->
-<section class="ch" id="orderin" aria-label="Chapter 5 of 6: Order In">
+<section class="ch" id="orderin" aria-label="Chapter 6 of 7: Order In">
   <div class="band dark" style="padding-top:64px">
     <div class="wrap c">
-      <span class="kicker">CHAPTER 5 OF 6</span>
+      <span class="kicker">CHAPTER 6 OF 7</span>
       <h1 style="font-size:clamp(44px,12vw,62px);margin:12px 0 10px">Order In</h1>
       <p class="intro" id="orderintro">Some evenings are made for staying in. Here's GenSan's best, brought to your door.</p>
       <div class="collage" aria-hidden="true"><div data-lz="1" data-bg="url(img/ranchero-plate.webp)" style="background-image:none"></div><div data-lz="1" data-bg="url(img/d-jollibee.webp)" style="background-image:none"></div><div data-lz="1" data-bg="url(img/d-chowking.webp)" style="background-image:none"></div></div>
@@ -1164,9 +1167,9 @@ html:not(.kb) .ch:focus-visible{outline:none} /* the browser focuses a chapter b
 </section>
 
 <!-- 6 UNTIL WE MEET AGAIN -->
-<section class="ch" id="farewell" aria-label="Chapter 6 of 6: Until we meet again">
+<section class="ch" id="farewell" aria-label="Chapter 7 of 7: Until we meet again">
   <div class="band dark" style="padding:56px 0 56px;isolation:isolate"><div class="scene" id="scene"></div><div class="wrap c">
-    <span class="kicker">CHAPTER 6 OF 6</span>
+    <span class="kicker">CHAPTER 7 OF 7</span>
     <h1 style="font-size:clamp(42px,11.5vw,60px);margin:12px 0 6px">Until we meet again</h1>
     <p class="intro" style="margin-bottom:26px">A little something before you go.</p>
     <div class="post flip" id="post"><div class="in">
@@ -1547,7 +1550,7 @@ const personalise=()=>{
  if(ci&&co){$('#tin').innerHTML=`${esc(fmtD(ci))}<small style="display:block;font:600 .95rem Raleway,sans-serif;color:var(--goldt);margin-top:4px">2:00 PM</small>`;$('#tout').innerHTML=`${esc(fmtD(co))}<small style="display:block;font:600 .95rem Raleway,sans-serif;color:var(--goldt);margin-top:4px">${esc(cot)}</small>`;const nn=Math.max(1,dayDiff(ci,co));$('#stay-sub').textContent=`${nn} night${nn>1?'s':''} with us${name?', '+name:''}. We hope every one of them is restful.`;$('#stay-sub').hidden=false}
  else{$('#tin').textContent='2:00 PM';$('#tout').textContent='12:00 noon';$('#stay-sub').hidden=true}
  if($('#tout2'))$('#tout2').textContent=co?`${cot}, ${fmtD(co)}`:'12:00 noon';
- const nt=$('#notice');nt.hidden=!notice;nt.textContent=notice;nt.dataset.ch=expired?'':'5';if(expired){nt.setAttribute('data-open','verify');nt.removeAttribute('data-ch')}else{nt.removeAttribute('data-open');nt.setAttribute('data-ch','5')}
+ const nt=$('#notice');nt.hidden=!notice;nt.textContent=notice;if(expired){nt.setAttribute('data-open','verify');nt.removeAttribute('data-ch')}else{nt.removeAttribute('data-open');nt.setAttribute('data-ch','farewell')}
  passLine();dvEnrol();
  $('#orderintro').textContent=(name?`${name}, some`:'Some')+" evenings are made for staying in. Here's GenSan's best, brought to your door.";
  const ae=document.activeElement;if(!ae||!['pname','pin','pout'].includes(ae.id)){$('#pname').value=name;$('#pin').value=ci||'';$('#pout').value=co||''}
@@ -1669,7 +1672,8 @@ const TRK=(()=>{
    body:JSON.stringify({p_device:d,p_events:take.map(e=>{const r={name:e.name,at:e.at};if(e.section)r.section=e.section;if(e.target)r.target=e.target;if(e.value!=null)r.value=e.value;if(e.meta)r.meta=e.meta;return r}),p_token:k||null,p_version:GVER})}).then(r=>{try{r.body&&r.body.cancel&&r.body.cancel()}catch(e){}done()},done)}catch(e){done()}}catch(err){}}
  const openMeta=()=>({src:SRC||(standalone()?'app':'link'),kind:standalone()?'pwa':'web',theme:document.documentElement.dataset.theme==='light'?'light':'dark'});
  const covered=()=>{try{return !$('#gate').hidden||!$('#farewell-page').hidden}catch(e){return false}}; /* the gate and the farewell page cover the guide: no view and no time for the chapter behind them */
- function leave(now){if(secI<0||!secAt)return;const s=CH[secI]&&CH[secI][0],sec=Math.min(1800,Math.round((now-secAt)/1000));secAt=0;if(s&&sec>=3&&!covered())q('section_time',{section:s,value:sec})}
+ const sn=i=>CH[i]&&(CH[i][0]==='settle'?'welcome':CH[i][0]); /* Welcome and Settle In count as one section, so the stats stay comparable */
+ function leave(now){if(secI<0||!secAt)return;const s=sn(secI),sec=Math.min(1800,Math.round((now-secAt)/1000));secAt=0;if(s&&sec>=3&&!covered())q('section_time',{section:s,value:sec})}
  function hide(){if(hiddenAt)return;hiddenAt=Date.now();leave(hiddenAt);flush(true)}
  function show(){const now=Date.now();if(!hiddenAt)return;const away=now-hiddenAt;hiddenAt=0;if(secI>=0)secAt=now;if(away>=AWAY)q('guide_open',{meta:openMeta()})}
  document.addEventListener('visibilitychange',()=>{document.hidden?hide():show()});addEventListener('pagehide',hide);addEventListener('pageshow',e=>{if(e.persisted)show()});
@@ -1684,7 +1688,7 @@ const TRK=(()=>{
   if(/^mailto:/i.test(h)){q('link_out',{target:'mail'});return}
   if(/^https?:/i.test(a.href)){const host=new URL(a.href).hostname.replace(/^www\./,'').toLowerCase(),K={'airbnb.com':'airbnb','m.me':'messenger','waze.com':'waze','grab.com':'grab','foodpanda.ph':'foodpanda','google.com':'gmaps','maps.google.com':'gmaps'};q('link_out',{target:K[host]||host.slice(0,60)})}}catch(err){}},true);
  return{q,flush,
-  sec(i){const now=Date.now();leave(now);secI=i;secAt=document.hidden||covered()?0:now;const s=CH[i]&&CH[i][0];if(s&&!covered())q('section_view',{section:s})},
+  sec(i){if(secI>=0&&sn(i)===sn(secI)){secI=i;return}const now=Date.now();leave(now);secI=i;secAt=document.hidden||covered()?0:now;const s=sn(i);if(s&&!covered())q('section_view',{section:s})},
   browse(){try{const t=today();if(store.get('cg_trk_bg')!==t){store.set('cg_trk_bg',t);q('browse_guest')}}catch(e){}},
   vstart(){if(vDone)return;vDone=true;q('verify_start',{meta:{from:vOrig&&vOrig.from?vOrig.from:'gate'}})},
   staff(){try{store.set('cg_staffdev','1')}catch(e){}Q.length=0},
@@ -2079,7 +2083,7 @@ const WORDS=[["Salamat","sa-LA-mat · Thank you",'"Salamat po!" is always welcom
 
 
 /* ---------- data ---------- */
-const CH=[["welcome","Welcome","Your letter, Wi-Fi, your stay"],["house","The House","Amenities, outages, courtesies, emergencies"],["city","The Cascade Guide to General Santos","Getting around, sights, day trips, shopping"],["table","Cascade Table","Cafés, special evenings, local legends, after dark"],["orderin","Order In","Food, groceries and pharmacy to your door"],["farewell","Until We Meet Again","A postcard, five little taps, check-out"]];
+const CH=[["welcome","Welcome","A letter from your host"],["settle","Settle In","Wi-Fi, your stay, maps and rides"],["house","The House","Amenities, outages, courtesies, emergencies"],["city","The Cascade Guide to General Santos","Getting around, sights, day trips, shopping"],["table","Cascade Table","Cafés, special evenings, local legends, after dark"],["orderin","Order In","Food, groceries and pharmacy to your door"],["farewell","Until We Meet Again","A postcard, five little taps, check-out"]];
 const AMEN=[
  {h:"Premium bedding",p:"A queen bed in hotel-grade linens, with a pull-out single beneath for a third guest.",img:"bedroom",w:1},
  {h:"Evenings in",p:'A 55" Samsung Smart TV with Netflix, YouTube Premium and Samsung TV Plus.',img:"living"},
@@ -2233,6 +2237,7 @@ function watch(root){(root||document).querySelectorAll('.rv:not(.in),.tile.photo
 /* ---------- chapters ---------- */
 const book=$('#book'),chs=$$('.ch');
 $('#dots').insertAdjacentHTML('afterbegin',CH.map((c,i)=>`<button class="dot" data-ch="${i}" aria-label="Chapter ${i+1}: ${esc(c[1])}"></button>`).join(''));
+const chIx=v=>{const k=CH.findIndex(c=>c[0]===v);return k<0?+v:k}; /* links name their chapter, so adding one never moves them */
 const go=(i,keep)=>{i=Math.max(0,Math.min(chs.length-1,i));if(!keep&&i!==cur)chs[i].scrollTop=0;book.scrollTo({left:i*book.clientWidth,behavior:RM?'auto':'smooth'})};
 let cur=-1;
 const mark=()=>{if(!book.clientWidth)return;const i=Math.round(book.scrollLeft/book.clientWidth);if(i===cur||!CH[i])return;chs.forEach((c,k)=>{if(k!==i)c.scrollTop=0});cur=i;TRK.sec(i);chs.forEach((c,k)=>c.classList.toggle('cur',k===i));$$('.dot').forEach((d,k)=>d.setAttribute('aria-current',k===i));if(location.hash!=='#'+CH[i][0])history.replaceState(null,'','#'+CH[i][0])};
@@ -2255,15 +2260,14 @@ $('#sh-nearby .mseg').addEventListener('click',e=>{const b=e.target.closest('[da
 $('#sh-nearby .mseg').addEventListener('keydown',e=>{const k=e.key;if(k!=='ArrowLeft'&&k!=='ArrowRight'&&k!=='Home'&&k!=='End')return;e.preventDefault();MAPS.nearby.user=1;mapTab('nearby',(k==='ArrowLeft'||k==='Home')?'live':'off',1)});
 $('#sh-nearby').addEventListener('click',e=>{if(e.target.closest('[data-mf]')){MAPS.nearby.user=1;mapTab('nearby','off',1)}});
 addEventListener('offline',()=>Object.keys(MAPS).forEach(k=>{if(MAPS[k].st==='load'||MAPS[k].st==='slow')mapFail(k)}));
-document.addEventListener('click',e=>{const d=e.target.closest('[data-ch]');if(d){e.preventDefault();closeAll();go(+d.dataset.ch);return}
+document.addEventListener('click',e=>{const d=e.target.closest('[data-ch]');if(d){e.preventDefault();closeAll();go(chIx(d.dataset.ch));return}
  const o=e.target.closest('[data-open]');if(o){open(o.dataset.open,o);return}
  if(e.target.closest('[data-close]')||e.target===scrim)closeAll();
- const g=e.target.closest('[data-go]');if(g){closeAll();go(1,true);const f=$('#emfold');if(f)f.open=true;setTimeout(()=>document.getElementById(g.dataset.go).scrollIntoView({behavior:RM?'auto':'smooth'}),450)}});
+ const g=e.target.closest('[data-go]');if(g){closeAll();go(chIx('house'),true);const f=$('#emfold');if(f)f.open=true;setTimeout(()=>document.getElementById(g.dataset.go).scrollIntoView({behavior:RM?'auto':'smooth'}),450)}});
 addEventListener('keydown',()=>document.documentElement.classList.add('kb'),{once:true,capture:true});
 /* quick maps: the card turns into two choices in the same place */
 const qmShow=on=>{$('#qmopen').hidden=on;$('#qmpick').hidden=!on;$('#qmopen').setAttribute('aria-expanded',on);(on?$('#qmpick [data-open]'):$('#qmopen')).focus({preventScroll:true})};
 $('#qmopen').addEventListener('click',()=>qmShow(true));$('#qmclose').addEventListener('click',()=>qmShow(false));
-$('#cue').addEventListener('click',()=>$('#qs').scrollIntoView({behavior:RM?'auto':'smooth'}));
 const fromHash=()=>{const k=CH.findIndex(c=>'#'+c[0]===location.hash);if(k>=0){book.scrollLeft=k*book.clientWidth}mark()};
 addEventListener('hashchange',fromHash);addEventListener('resize',()=>{book.scrollLeft=cur*book.clientWidth});
 const post=$('#post');const turn=()=>post.classList.toggle('flip');
