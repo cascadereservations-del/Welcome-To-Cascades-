@@ -339,15 +339,42 @@ test('M2l the map app reports its height: the frame fits it and the sheet become
   await clean(h);
 });
 
-test('M2m the Restaurants nearby tile opens the Dining map sheet, not a Google link', async ({ browser }) => {
+test('M2m Quick maps turns into two choices in place; each opens its map sheet, never a Google link', async ({ browser }) => {
   const h = await boot(browser);
-  const tile = h.page.locator('.go4 .g4', { hasText: 'Restaurants nearby' });
-  expect(await tile.evaluate((e) => e.tagName + ':' + e.dataset.open)).toBe('BUTTON:dmap');
-  await tile.scrollIntoViewIfNeeded();
-  await tile.click();
-  await expect(h.page.locator('#sh-dmap.on')).toHaveCount(1);
-  await expect(h.page.locator('#dp-live iframe')).toHaveCount(1);
-  expect(await h.page.locator('.go4 a[href*="maps/search/restaurants"]').count()).toBe(0);
+  for (const [open, sheet, frame] of [['nearby', '#sh-nearby.on', '#np-live iframe'], ['dmap', '#sh-dmap.on', '#dp-live iframe']]) {
+    const card = h.page.locator('#qmopen'); const before = (await h.page.locator('.qm').boundingBox()).height;
+    await card.scrollIntoViewIfNeeded();
+    await card.click();
+    await expect(card).toBeHidden();
+    await expect(card).toHaveAttribute('aria-expanded', 'true');
+    await expect(h.page.locator('#qmpick [data-open]')).toHaveCount(2);
+    expect(Math.abs((await h.page.locator('.qm').boundingBox()).height - before), 'the card keeps its size').toBeLessThanOrEqual(2);
+    await h.page.locator(`#qmpick [data-open="${open}"]`).click();
+    await expect(h.page.locator(sheet)).toHaveCount(1);
+    await expect(h.page.locator(frame)).toHaveCount(1);
+    await h.page.keyboard.press('Escape');
+    await expect(h.page.locator('.sheet.on')).toHaveCount(0);
+    await h.page.locator('#qmclose').click();
+    await expect(card).toBeVisible();
+    await expect(card).toBeFocused();
+  }
+  expect(await h.page.locator('#welcome a[href*="maps/search/restaurants"]').count()).toBe(0);
+  await clean(h);
+});
+
+test('M2o Welcome: Settle in scrolls to section 2; Nearby places, Restaurants nearby and Order food open their chapters', async ({ browser }) => {
+  const h = await boot(browser);
+  await h.page.locator('#cue').click();
+  await expect.poll(() => h.page.evaluate(() => Math.abs(document.querySelector('#qs').getBoundingClientRect().top))).toBeLessThanOrEqual(2);
+  for (const [name, id] of [['Nearby places', 'city'], ['Restaurants nearby', 'table'], ['Order food', 'orderin']]) {
+    const tile = h.page.locator('.wr > *', { hasText: name });
+    await tile.scrollIntoViewIfNeeded();
+    await tile.click();
+    await expect(h.page.locator(`#${id}`)).toHaveClass(/cur/);
+    await h.page.locator('.dot').first().click();
+    await expect(h.page.locator('#welcome')).toHaveClass(/cur/);
+  }
+  await expect(h.page.locator('#tocfold')).toHaveCount(0);
   await clean(h);
 });
 
