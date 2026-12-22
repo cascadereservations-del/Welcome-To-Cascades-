@@ -73,29 +73,7 @@ p{margin:0 0 12px}.muted{color:var(--soft)}.c{text-align:center}
 .cover h1{font-size:clamp(42px,12vw,64px);margin-top:12px}
 .cover .lede{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:1.375rem;margin:12px 0 0;opacity:.95}
 /* poster */
-.poster{position:relative;min-height:100vh;min-height:100dvh;height:auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;color:#fff;padding:max(72px,10vh) 22px 104px;overflow:hidden;background:#1C1006}
-.poster>*{flex:none}
-.poster::after{content:"";position:absolute;inset:0;background:radial-gradient(90% 55% at 50% 32%,rgba(28,16,6,.12),rgba(14,8,3,.7)),linear-gradient(180deg,rgba(20,12,4,.25) 0%,rgba(20,12,4,.35) 45%,rgba(20,12,4,.85) 100%)}
-.poster>*:not(.slides){position:relative;z-index:1}
-.poster .slides{position:absolute;inset:0}
-.poster .slides i{position:absolute;inset:-4%;background:center/cover no-repeat;opacity:0;transition:opacity 2s ease;animation:kb 24s ease-in-out infinite alternate}
-.poster .slides i.on{opacity:1}
 .crest{width:58px;height:58px;border-radius:16px;background:#fffdf8 url(img/logo.png) center/78% no-repeat;box-shadow:0 6px 20px rgba(0,0,0,.3);margin-bottom:16px}
-.poster .place{font-size:0.7188rem;letter-spacing:.24em;font-weight:600;color:#e9c98a;margin-bottom:22px}
-.poster .hi{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:clamp(24px,6.5vw,30px);color:#f2d79c}
-.poster h1{font-size:clamp(44px,12.5vw,76px);margin:6px auto 0;max-width:12ch}
-.poster .stay{display:inline-flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:18px 0 0;font-size:0.875rem;font-weight:600}
-.poster .stay span{background:rgba(255,248,235,.12);border:1px solid rgba(255,240,215,.28);backdrop-filter:blur(8px);border-radius:99px;padding:6px 14px}
-.letter{margin:30px auto 0;max-width:560px;width:100%;background:linear-gradient(160deg,rgba(255,250,240,.16),rgba(40,24,10,.30));-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);color:#fffaf0;border:1px solid rgba(255,240,215,.45);border-radius:22px;padding:clamp(30px,7vw,48px) clamp(22px,6vw,44px) clamp(26px,6vw,40px);box-shadow:0 30px 70px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.35);text-align:center;position:relative;text-shadow:0 1px 2px rgba(10,6,2,.85),0 0 14px rgba(10,6,2,.5)}
-.letter::before{content:"";position:absolute;inset:9px;border:1px solid rgba(255,236,200,.25);border-radius:15px;pointer-events:none}
-.letter .stamps{position:absolute;top:16px;right:16px;transform:scale(.8);transform-origin:top right;opacity:.92}
-.letter .stamps .pm{color:#f2d79c;border-color:rgba(242,215,156,.75)}.letter .stamps .stamp{border-color:rgba(242,215,156,.7);background-color:rgba(255,250,240,.92)}
-.letter .orn{color:#f2d79c;margin:6px 0 14px}
-.letter .dear{font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:500;font-size:1.75rem;margin:0 auto 18px;color:#f6dfa8}
-.letter p{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:1.25rem;line-height:1.6;margin:0 auto 14px;max-width:34ch}
-.letter .sig{font-family:"Pinyon Script",cursive;font-size:2.6rem;color:#f2d79c;line-height:1;margin-top:18px}
-.letter .team{font-family:"Cormorant Garamond",serif;font-style:italic;color:#f0dcb4}
-.scrollcue{margin-top:28px;width:48px;height:48px;min-height:48px;border-radius:50%;border:1px solid rgba(255,240,215,.35);background:rgba(255,248,235,.08);display:grid;place-items:center;color:#f2d79c;animation:bob 2.4s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(6px)}}
 .notice[hidden]{display:none}
 .vchip{display:inline-flex;align-items:center;justify-content:center;margin:16px auto 0;min-height:44px;max-width:100%;padding:10px 20px;border-radius:999px;border:1px solid rgba(242,215,156,.75);background:rgba(28,16,6,.58);color:#f6ead2;font:600 0.8125rem Raleway,sans-serif;letter-spacing:.02em;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}.vchip[hidden]{display:none}.vchip:focus-visible{outline:2px solid #f2d79c;outline-offset:3px}
@@ -350,7 +328,6 @@ textarea.ginput{display:block;resize:none;overflow:hidden;line-height:1.45;text-
 .wxgrid div{background:rgba(255,248,235,.08);border-radius:12px;padding:8px 10px;font-size:.8rem;color:#e2d2b6}.wxgrid b{display:block;color:#fff;font-size:.95rem}
 .wxr{display:grid;grid-template-columns:4.2em 1.6em 1fr auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid rgba(255,240,215,.1);font-size:.82rem}
 .wxr .rp{color:#cfe0f5}
-.poster .stay .wxpill{background:rgba(142,193,239,.25);border-color:rgba(142,193,239,.5)}
 .wxsrc{margin:8px 0 0;font-size:0.7188rem;color:#cdbca3}
 .pmap{position:relative;border-radius:22px;overflow:hidden;margin:8px 0 12px;background:radial-gradient(60% 60% at 50% 50%,var(--card),var(--bg2));border:1px solid var(--line);aspect-ratio:1/1;max-height:62vh;margin-inline:auto}
 .pmap svg{width:100%;height:100%;display:block}
@@ -424,7 +401,7 @@ textarea.ginput{display:block;resize:none;overflow:hidden;line-height:1.45;text-
  .cover{min-height:58vh}
 }
 .post .in{max-height:none}
-@media(max-width:360px){.letter .stamps{display:none}.post .in{aspect-ratio:3/4}.back .l{font-size:0.97rem;padding:6px 20px 18px}.wrap{padding:0 16px}.quick button{font-size:0.75rem;min-height:84px}.calls{grid-template-columns:1fr}.letter{padding:30px 20px 26px}.letter p{font-size:1.125rem}h3{font-size:1.75rem}}
+@media(max-width:360px){.post .in{aspect-ratio:3/4}.back .l{font-size:0.97rem;padding:6px 20px 18px}.wrap{padding:0 16px}.quick button{font-size:0.75rem;min-height:84px}.calls{grid-template-columns:1fr}h3{font-size:1.75rem}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}}
 
 /* r11 readability: calmer rhythm, comfortable measure */
@@ -462,7 +439,6 @@ p{margin:0 0 .9em;text-wrap:pretty}
 .venue .b>p{margin-bottom:.9em}
 ul li,ol li{margin-bottom:.5em}
 td{padding:12px 0;line-height:1.5}
-.letter p{line-height:1.65;max-width:32ch}
 .gcard .gsub{font-size:1.25rem;line-height:1.5}
 @media(min-width:900px){.intro{max-width:46ch}}
 /* audit A10: large text on small screens */
@@ -609,7 +585,6 @@ html.thx *{transition:background-color .6s ease,color .6s ease,border-color .6s 
 /* glass over photographs (same in both themes, the photo decides): dark smoked glass, cream text */
 :root[data-theme] :is(.cover .btn.glass,.btn.glass,.poster .stay span,.ph .mk,.g4 .e,.scrollcue){background:linear-gradient(180deg,rgba(255,250,240,.16),rgba(255,250,240,.03) 60%),var(--pg-bg);border:1px solid var(--pg-border);box-shadow:inset 0 1px 0 var(--pg-hi),0 8px 22px -12px rgba(0,0,0,.6);color:#fff7e8;text-shadow:none;-webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%)}
 :root[data-theme] .ph .mk{color:#fbe9c4!important;background:linear-gradient(180deg,rgba(255,250,240,.12),rgba(255,250,240,.02) 60%),rgba(24,14,6,.66)!important}
-:root[data-theme] .poster .stay .wxpill{background:linear-gradient(180deg,rgba(142,193,239,.30),rgba(142,193,239,.12)),var(--pg-bg)}
 :root[data-theme] .ord .art .st{background:rgba(24,14,6,.68);color:#fff7e8;box-shadow:inset 0 0 0 1px rgba(255,240,215,.22)}
 :root[data-theme] .ord .art .st.on::before{background:#8fb5a6}
 :root[data-theme] .ph .nx{background:rgba(24,14,6,.64);opacity:1;box-shadow:inset 0 0 0 1px rgba(255,240,215,.22)}
@@ -637,7 +612,7 @@ html.thx *{transition:background-color .6s ease,color .6s ease,border-color .6s 
 :root[data-theme] .done{background:radial-gradient(100% 120% at 50% 0%,color-mix(in srgb,var(--gold) 22%,transparent),transparent 70%),var(--paper);box-shadow:inset 0 1px 0 var(--glass-hi),var(--glass-shadow)}
 @media (prefers-reduced-transparency:reduce){
  :root *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
- :root .letter,:root .gcard{background:rgba(36,22,10,.92)}
+ :root .gcard{background:rgba(36,22,10,.92)}
 }
 
 /* gate, merged look: v7.10.8 structure (photo header, wave, badge, serif title, ornament, pill) on the v9 backdrop, logo and theme tokens */
@@ -728,7 +703,6 @@ html.thx *{transition:background-color .6s ease,color .6s ease,border-color .6s 
 .tile.photo .tx{padding:46px 18px 18px;background:linear-gradient(180deg,rgba(20,12,4,0),rgba(20,12,4,.74) 42px,rgba(20,12,4,.9))}
 .tile.photo::before{background:linear-gradient(180deg,rgba(28,16,6,.04) 30%,rgba(20,12,4,.5) 100%)}
 :root[data-theme] .cover::after{background:linear-gradient(180deg,rgba(28,16,6,.22) 0%,rgba(24,14,5,.58) 40%,rgba(20,12,4,.9) 100%)}
-.poster::after{background:radial-gradient(90% 55% at 50% 32%,rgba(28,16,6,.12),rgba(14,8,3,.7)),linear-gradient(180deg,rgba(20,12,4,.55) 0%,rgba(20,12,4,.38) 38%,rgba(20,12,4,.85) 100%)}
 .scene{filter:blur(18px) brightness(.3) saturate(1.2)}
 .g4::before{background:linear-gradient(180deg,rgba(20,12,4,.14) 12%,rgba(20,12,4,.74) 56%,rgba(20,12,4,.92))}
 .g4 .credit{color:#fff;background:rgba(24,14,6,.6);padding:1px 7px;border-radius:99px;top:16px}
@@ -906,6 +880,130 @@ html.expired #book,html.expired .dock,html.expired .sheet,html.expired .scrim,ht
 #sh-help .cta{display:grid;grid-template-columns:1fr 1fr}#sh-help .cta .gold{grid-column:1/-1}
 #wifilock+.muted{margin-top:16px}#sh-wifi b,#sh-wifi h3,#sh-wifi p{overflow-wrap:anywhere}
 .ch p a[href^="tel:"],td a[href^="tel:"]{display:inline-flex;align-items:center;min-height:44px}
+/* ---------- Welcome, two sections (approved mockup, 22 Dec 2026): the letter on linen, then settle in by lamplight. Fixed evening look in both themes. ---------- */
+#welcome{padding-bottom:0;background:#1d1207}
+.wl{background:#e5dbcd;color:#1c1006}
+.wl :focus-visible{outline-color:#35210f}
+.wlp{--iw:147.5vw;position:relative;overflow:hidden;padding:98px 34px calc(var(--iw)*.412 + 16px);text-align:center;color:#fffaf0}
+.wlp>*{position:relative}
+.wli{position:absolute;inset:0;overflow:hidden;background:#2b2621}
+.wli i{position:absolute;left:calc(50% - var(--iw)*.64);bottom:calc(var(--iw)*-.125);width:var(--iw);height:max(calc(var(--iw)*1.0775),calc(100% + var(--iw)*.125));background:url(img/welcome-counter.webp) center/100% 100% no-repeat}
+html.gp .wli i,body:has(#gate:not([hidden])) .wli i{background-image:none} /* behind the name page the photo waits */
+.wli::after{content:"";position:absolute;inset:0;background:rgba(24,20,16,.5)}
+.wli.lit{clip-path:polygon(34px 80px,calc(100% - 34px) 80px,calc(100% - 34px) calc(100% - 46px),50% 100%,34px calc(100% - 46px))}
+.wli.lit::after{background:linear-gradient(180deg,rgba(24,20,16,.16) 0%,rgba(24,20,16,.2) 45%,rgba(24,20,16,0) 60%,rgba(24,20,16,0) 86%,rgba(24,20,16,.34) 100%)}
+.wln{position:absolute;left:0;right:0;bottom:0;height:70px;background:#e5dbcd;border-radius:30px 30px 0 0}
+.wlf{position:absolute;left:26px;right:26px;top:72px;bottom:70px;border:1px solid rgba(255,250,240,.85);border-bottom:0}
+.wlp>.wlh{position:absolute;left:26px;right:26px;top:26px;height:30px;display:flex;align-items:center;gap:12px;font-size:.75rem;font-weight:600;letter-spacing:.08em;white-space:nowrap}
+.wlh img{width:32px;height:auto;flex:none;margin-right:-2px}.wlh i{flex:1;height:1px;background:rgba(255,250,240,.7)}
+.wlp h1{font-weight:500;text-shadow:0 1px 10px rgba(20,16,12,.35)}
+.wlp .sc{display:block;font:400 min(3.25rem,13.4vw)/1.04 "Pinyon Script",cursive}
+.wlp .cp{display:block;font-size:min(3.375rem,13.8vw);line-height:.945;letter-spacing:.02em;max-width:6.4em;margin:0 auto}
+.wlp .hi{font:italic 500 1.3125rem/1.25 "Cormorant Garamond",serif;margin:6px 0 0;text-shadow:0 1px 8px rgba(20,16,12,.6)}
+.letter{max-width:36rem;margin:0 auto;padding:18px 34px 72px;text-align:center}
+.letter p{font:500 1.1875rem/1.475 "Cormorant Garamond",serif;margin:0 auto 12px;max-width:34ch;text-wrap:pretty}
+.letter .dear{font-style:italic;font-size:1.6875rem;line-height:1.26;color:#6b4a14;margin-bottom:10px;overflow-wrap:anywhere}
+.letter .sig{font:400 2.625rem/1.05 "Pinyon Script",cursive;color:#6b4a14;margin-top:18px}
+.letter .team{font:italic 500 1.1875rem/1.475 "Cormorant Garamond",serif;color:#55432f}
+.wlb{display:flex;align-items:center;justify-content:center;width:212px;min-height:52px;margin:22px auto 0;border:0;border-radius:12px;background:#35210f;color:#fffaf0;font:600 .9375rem Raleway,sans-serif;letter-spacing:.06em;transition:background-color .2s,transform .15s}
+.wlb:hover{background:#4a3018}.wlb:active{transform:scale(.98)}
+.wc{--ink:#fffaf0;--soft:#eadfcb;--goldt:#f2d79c;--ico:#f6dfa8;position:relative;overflow:hidden;overflow:clip;padding:284px 26px 130px;color:#fffaf0;background:repeating-linear-gradient(90deg,#2b1c0e 0,#35230f 3px,#2d1d0e 7px,#1d1207 9px,#2b1c0e 10px)}
+.wc>*{position:relative}
+.wc::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#1d1207 560px,rgba(29,18,7,.5) 700px,rgba(29,18,7,.42))}
+.wcp{--lw:max(747px,125vw);position:absolute;left:0;right:0;top:0;height:calc(var(--lw)*.75);overflow:hidden}
+.wcp i{position:absolute;top:0;left:min(0px,calc(76.4% - var(--lw)*.5));width:var(--lw);height:100%;background:center/100% 100% no-repeat}
+.wcp::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(29,18,7,.1) 0%,rgba(29,18,7,.12) 42%,rgba(29,18,7,.62) 64%,rgba(29,18,7,.9) 86%,#1d1207 100%)}
+.wcl{position:absolute;left:26px;top:28px;width:36px;height:auto}
+.wch,.wcb{max-width:600px;margin:0 auto}
+.wch h2{font-size:min(2.875rem,13vw);line-height:1.045}
+.wch h2::after{content:"";display:block;width:220px;max-width:70%;height:1px;margin:16px 0 14px;background:rgba(255,250,240,.85)}
+.wch p{font-size:1rem;line-height:1.56;font-weight:500;margin:0;max-width:17rem}
+.wc .stay{display:flex;flex-wrap:wrap;gap:8px;font-size:.875rem;font-weight:600}
+.wc .stay:has(span){margin-top:22px}.wc .stay.plain:not(:has(.wxpill)){display:none}.wc .stay.plain span:not(.wxpill){display:none}
+.wc .stay span{display:inline-flex;align-items:center;gap:7px;background:rgba(255,246,228,.14);border-radius:99px;padding:7px 14px}
+.wc .stay .wxpill{background:rgba(142,193,239,.26)}
+.wc .vchip{margin:20px 0 0;background:rgba(28,16,6,.72)}
+.wc .notice{margin:20px 0 0;max-width:none}
+.wq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:26px}
+.wq button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:92px;padding:8px 4px;border:0;border-radius:18px;background:#e5dbcd;color:#1c1006;font-weight:600;font-size:.8125rem;line-height:1.2;transition:background-color .2s,transform .15s}
+.wq svg{width:24px;height:24px;stroke:#6b4a14;stroke-width:1.7;flex:none}
+.wq button:hover{background:#f0e8dc}.wq button:active,.wr>*:active,.qmc:active{transform:scale(.985)}
+.wq button.hot{box-shadow:0 0 0 2px #1d1207,0 0 0 4px #e0b765}
+.wc h3{font-size:1.9375rem;line-height:1.16;margin-top:40px;overflow-wrap:anywhere}
+.wci{font:italic 500 1.25rem/1.35 "Cormorant Garamond",serif;color:#eadfcb;margin:4px 0 14px;overflow-wrap:anywhere}
+.wct{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:14px}
+.wct span{display:block;font-size:.875rem;font-weight:500;color:#e6d6ba}
+.wct b{display:block;font:600 1.875rem/1.2 "Cormorant Garamond",serif;color:#f6dfa8;font-variant-numeric:lining-nums}
+.nb{white-space:nowrap}.wcn{margin:12px 0 0;font-size:.9062rem;line-height:1.58;font-weight:500;color:#eadfcb}
+.wr{display:grid;gap:8px}
+.wr>*{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:11px 14px;border:0;border-radius:18px;background:rgba(255,246,228,.13);color:#fffaf0;text-align:left;text-decoration:none;transition:background-color .2s,transform .15s}
+.wr>*:hover{background:rgba(255,246,228,.19)}
+.wr .e{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:rgba(255,240,215,.14);color:#f6dfa8}.wr .e .i{width:21px;height:21px}
+.wr .e+span{flex:1}.wr b{display:block;font:600 1.3125rem/1.19 "Cormorant Garamond",serif}.wr small{display:block;margin-top:2px;font-size:.8125rem;line-height:1.45;font-weight:500;color:#eadfcb}
+.wr .ar{width:16px;height:16px;flex:none;color:#f2d79c}
+.qm{position:relative;min-height:188px;margin-top:28px;border-radius:20px;background:#e5dbcd;color:#1c1006;overflow:hidden}
+.qm :focus-visible{outline-color:#35210f;outline-offset:-4px}
+.qmc{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:none;color:inherit;text-align:left}
+.qmc[hidden],.qmp[hidden]{display:none}
+.qmc>svg{position:absolute;right:0;top:0;width:267px;height:188px}.qmc::before{content:"";position:absolute;inset:0 auto 0 0;width:172px;z-index:1;background:linear-gradient(90deg,#e5dbcd 56%,rgba(229,219,205,.72) 78%,rgba(229,219,205,0))}
+.qmt{position:absolute;left:20px;top:20px;z-index:2}.qmt b{display:block;font:600 1.75rem/1.07 "Cormorant Garamond",serif}.qmt small{display:block;margin-top:6px;font-size:.875rem;line-height:1.43;font-weight:500;color:#4d3d2e}
+.qmg{position:absolute;left:20px;bottom:18px;z-index:2;display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border-radius:10px;background:#35210f;color:#fffaf0;font-size:.8125rem;font-weight:600;white-space:nowrap}.qmg svg{width:14px;height:14px}
+.qmpin{animation:qmbob 3.2s ease-in-out infinite}@keyframes qmbob{50%{transform:translateY(-4px)}}
+.qmp{padding:8px 14px 14px}
+.qmh{display:flex;align-items:center;justify-content:space-between;min-height:44px}.qmh b{padding-left:4px;font:600 1.4375rem/1.2 "Cormorant Garamond",serif}
+.qmh button{display:grid;place-items:center;flex:none;width:44px;height:44px;margin-right:-8px;padding:0;border:0;border-radius:50%;background:none;color:#4d3d2e}.qmh svg{width:18px;height:18px}
+.qmo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}
+.qmo button{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:12px;min-height:106px;padding:12px;border:0;border-radius:14px;background:#566851;color:#fffaf0;text-align:left;font:600 1.25rem/1.1 "Cormorant Garamond",serif}
+.qmo button+button{background:#7d4f31}.qmo .i{width:24px;height:24px;color:#fffaf0}
+@media(max-width:350px){.wlh{gap:8px!important;letter-spacing:.04em!important}.wlp{padding-left:20px;padding-right:20px}.wc{padding-left:18px;padding-right:18px}.wq button{font-size:.75rem}.wct b{font-size:1.625rem}.wlp .hi{padding:0 16px}.qmc>svg{right:-34px}}
+@media(min-width:600px) and (max-width:899.98px){.wlp .sc{font-size:4.5rem}.wlp .cp{font-size:4.75rem}.wlp .hi{font-size:1.6rem}.letter p{font-size:1.3125rem}}
+@media(min-width:900px){
+ .wl{display:grid;grid-template-columns:1fr 1fr;min-height:max(100dvh,680px);position:relative}
+ .wlp{--iw:max(76vw,107dvh,740px);position:static;overflow:visible;padding:114px 0 0 5.3vw}
+ .wli{right:auto;width:56.4vw;z-index:0}
+ .wli i{left:calc(28.5vw - var(--iw)*.63);bottom:auto;top:0;height:max(calc(var(--iw)*.9388),100%)}html:not(.gp) body:not(:has(#gate:not([hidden]))) .wli i{background-image:url(img/welcome-counter-wide.webp)}
+ .wli.lit{z-index:2;clip-path:polygon(calc(4.4vw + 12px) 96px,calc(50vw + 1.7vw) 96px,100% calc(50% + 20px),calc(50vw + 1.7vw) calc(100% - 56px),calc(4.4vw + 12px) calc(100% - 56px))}
+ .wli.lit::after{background:linear-gradient(180deg,rgba(24,20,16,.16) 0%,rgba(24,20,16,.2) 42%,rgba(24,20,16,0) 56%)}
+ .wln{left:50vw;right:0;top:0;height:auto;border-radius:40px 0 0 40px;z-index:1}
+ .wlf{left:4.4vw;right:50vw;top:84px;bottom:44px;border:1px solid rgba(255,250,240,.85);border-right:0;z-index:1}
+ .wlp>.wlh{left:4.4vw;right:calc(50vw + 24px);top:32px;height:36px;font-size:.8125rem;gap:16px;z-index:3}.wlh img{width:38px}
+ .wlp h1,.wlp .hi{z-index:3}
+ .wlp .sc{font-size:min(4.25rem,5.3vw,9.5dvh)}.wlp .cp{font-size:min(4.5rem,5.6vw,10dvh);line-height:.96}.wlp .hi{font-size:min(1.625rem,2.4vw);margin-top:8px}
+ .letter{z-index:3;position:relative;place-self:center;width:min(27.5rem,36vw);max-width:none;margin:0 0 0 6vw;padding:40px 0 100px}
+ .letter p{font-size:1.375rem;line-height:1.455;max-width:none;margin-bottom:14px}.letter .dear{font-size:2.0625rem}.letter .sig{font-size:3.125rem;margin-top:24px}.letter .team{font-size:1.375rem}
+ .wlb{width:220px;margin-top:26px}
+ .wc{display:grid;grid-template-columns:54.7vw minmax(0,1fr);min-height:max(100dvh,680px);padding:0;background:repeating-linear-gradient(90deg,#2b1c0e 0,#35230f 4px,#2d1d0e 10px,#1d1207 13px,#2b1c0e 14px)}
+ .wc::before{left:54.7vw;background:linear-gradient(90deg,#1d1207,rgba(29,18,7,.45) 180px,rgba(29,18,7,.4))}
+ .wcp{--lw:max(83.4vw,134dvh,908px);right:auto;width:54.7vw;height:100%;background:#1d1207}
+ .wcp i{left:calc(32.9vw - var(--lw)*.5);height:max(calc(var(--lw)*.75),100%);background-size:cover}
+ .wcp::after{background:linear-gradient(90deg,transparent 71%,rgba(29,18,7,.35) 84%,rgba(29,18,7,.8) 94%,#1d1207),linear-gradient(180deg,rgba(29,18,7,0) 40%,rgba(29,18,7,.5) 62%,rgba(29,18,7,.82))}
+ .wcl{left:4.4vw;top:36px;width:44px}
+ .wch{position:sticky;bottom:96px;align-self:end;margin:0 0 96px 4.4vw;max-width:none}.wch h2{font-size:min(4.625rem,6.4vw)}.wch h2::after{width:340px;margin:22px 0 20px}.wch p{font-size:1.1875rem;max-width:none}
+ .wcb{place-self:center;width:min(max(500px,29vw),100% - 48px);max-width:none;margin:0;padding:36px 0 104px}
+ .wq{gap:12px;margin-top:0}.wcb>:is(.stay:has(span),.vchip:not([hidden]),.notice:not([hidden]))~.wq{margin-top:20px}.wc .stay:has(span),.wc .vchip,.wc .notice{margin-top:0}.wc .stay:has(span)~:is(.vchip,.notice){margin-top:14px}
+ .wq button{flex-direction:row;gap:10px;min-height:58px;font-size:.9375rem;border-radius:16px}.wq svg{width:22px;height:22px}
+ .wc h3{font-size:2.125rem;margin-top:24px}.wci{font-size:1.3125rem;margin:0 0 10px}.wct{margin-top:10px}.wct b{font-size:2.125rem}
+ .wr{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.wr>*{padding:10px 12px;gap:12px;border-radius:16px}.wr .ar{display:none}
+ .qm{margin-top:16px}
+}
+@media(min-width:900px) and (max-width:1099.98px){.wq button{flex-direction:column;gap:6px;min-height:76px;font-size:.875rem}.wr{grid-template-columns:1fr}}
+
+/* ---------- Wi-Fi sheet: one card, copy beside each value, the code for other devices ---------- */
+.wfbox{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:6px 20px;margin:0 0 16px}
+.wfrow{display:flex;align-items:center;gap:14px;min-height:84px;padding:14px 0}
+.wft{flex:1}.wfrow .label{margin:0 0 2px}.wfrow .wfv{margin:0}.wfrow .btn{flex:none;min-height:44px;padding:8px 16px}
+#wifilock>*{border-top:1px solid var(--line)}
+#wifilock>:is(.card,.locked){margin:0;background:none!important;border-width:1px 0 0;border-style:solid;border-color:var(--line)!important;border-radius:0;box-shadow:none!important;padding:20px 0;-webkit-backdrop-filter:none;backdrop-filter:none}
+.wfqr{display:flex;align-items:center;gap:18px;padding:18px 0}.wfqr .qrbox{width:128px;margin:0;flex:none}@media(max-width:359.98px){.wfbox{padding:6px 14px}.wfrow{gap:8px}.wfrow .btn{padding:8px 13px}.wfqr{gap:12px}.wfqr .qrbox{width:104px}#sh-wifi .wfv{font-size:.875rem}}.wfqr b{display:block;margin-bottom:4px}.wfqr p{margin:0;font-size:.875rem;line-height:1.5}
+.wfv{font-family:Raleway,sans-serif;font-weight:600;font-size:clamp(.9375rem,4.2vw,1.1875rem);font-variant-numeric:lining-nums} /* a password must read letter by letter: no old-style 1 that looks like I */
+/* sheet buttons: a close mark you can see, loose topic chips, full-size number links */
+html:not(.kb) .ch:focus-visible{outline:none} /* the browser focuses a chapter by itself on load; its ring waits for a real key press */
+.sheet .x{font-size:0;position:relative}.sheet .x::before{content:"";position:absolute;inset:0;margin:auto;width:16px;height:16px;background:linear-gradient(currentColor,currentColor) center/100% 2px no-repeat,linear-gradient(currentColor,currentColor) center/2px 100% no-repeat;transform:rotate(45deg)}
+#htopic{width:auto;gap:8px;padding:0;background:none;border:0;box-shadow:none;border-radius:0;margin-bottom:14px}
+#htopic button{border:1px solid var(--line);background:var(--card)}
+#htopic button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg);box-shadow:none}
+.sheet td a[href^="tel:"]{min-width:44px;justify-content:flex-end}
+.sheet p a[data-og-tel]{display:inline-flex;align-items:center;min-height:44px;margin:-10px 0}
 </style>
 </head>
 <body>
@@ -913,50 +1011,58 @@ html.expired #book,html.expired .dock,html.expired .sheet,html.expired .scrim,ht
 
 <!-- 1 WELCOME POSTER -->
 <section class="ch" id="welcome" aria-label="Chapter 1 of 6: Welcome">
-  <div class="poster">
-    <div class="slides" data-slides="home,lamp,living,bedroom"></div>
-    <div class="crest" aria-hidden="true"></div>
-    <div class="place">CASCADE HIDEAWAY · GENERAL SANTOS</div>
-    <div class="hi" id="greet">Good day.</div>
-    <h1>Welcome to Cascade Hideaway.</h1>
-    <button type="button" class="vchip" id="vchip" data-open="verify" hidden>Confirm to see Wi-Fi and stay</button>
-    <div class="stay" id="stayline"></div>
-    <a class="notice" id="notice" href="#farewell" data-ch="5" hidden></a>
-    <article class="letter rv" aria-label="A letter from your host">
-      <div class="stamps" aria-hidden="true"><div class="pm" id="pmin">GENERAL<br>SANTOS</div><div class="stamp"></div></div><div class="orn">✦</div><p class="dear" id="dear">Dear guest,</p>
+  <!-- section 1: the letter -->
+  <div class="wl">
+    <div class="wlp">
+      <div class="wli dim" aria-hidden="true"><i></i></div><div class="wln" aria-hidden="true"></div><div class="wlf" aria-hidden="true"></div>
+      <div class="wli lit" role="img" aria-label="The marble counter under three pendant lamps, with the bed beyond"><i></i></div>
+      <div class="wlh"><img data-lz="1" data-src="img/logo-light.png" alt="" width="138" height="118"><span>CASCADE HIDEAWAY</span><i aria-hidden="true"></i><span id="pmin"></span></div>
+      <h1><span class="sc">Welcome to</span> <span class="cp">CASCADE HIDEAWAY</span></h1>
+      <p class="hi" id="greet">Good day.</p>
+    </div>
+    <article class="letter" aria-label="A letter from your host">
+      <p class="dear" id="dear">Dear guest,</p>
       <p>Cascade Hideaway brings together the ease of a hotel and the warmth of a Filipino home.</p>
       <p>We've prepared every corner with you in mind: soft light, calm rooms and small touches to help you slow down.</p>
       <p>Whether you're here for work or for rest, we hope you find the quiet you came for. This home is yours to enjoy.</p>
       <p>Everything you need is just below.</p>
       <div class="sig">Marifel</div><div class="team">&amp; The Cascade Team</div>
+      <button type="button" class="wlb" id="cue">SETTLE IN</button>
     </article>
-    <button class="scrollcue" id="cue" aria-label="Continue to your quick start"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
   </div>
-  <div class="wrap" id="qs">
-    <div class="quick">
-      <button class="gw" data-open="wifi"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/></svg>Wi-Fi</button>
-      <button data-open="arrive" id="qarrive"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Getting here</button>
-      <button class="gc" data-open="concierge"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M4 17h16M6 17a6 6 0 0 1 12 0M12 8V6M10 6h4"/></svg>Concierge</button>
+  <!-- section 2: settle in -->
+  <div class="wc" id="qs">
+    <div class="wcp" aria-hidden="true"><i data-lz="1" data-bg="url(img/welcome-lamp.webp)" style="background-image:none"></i></div>
+    <img class="wcl" data-lz="1" data-src="img/logo-light.png" alt="" width="138" height="118">
+    <div class="wch"><h2>Settle into <br>the quiet</h2><p id="wc-sub">Everything for your stay, only a tap away.</p></div>
+    <div class="wcb">
+      <div class="stay" id="stayline"></div>
+      <button type="button" class="vchip" id="vchip" data-open="verify" hidden>Confirm to see Wi-Fi and stay</button>
+      <a class="notice" id="notice" href="#farewell" data-ch="5" hidden></a>
+      <div class="wq">
+        <button data-open="wifi"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/></svg>Wi-Fi</button>
+        <button data-open="arrive" id="qarrive"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Getting here</button>
+        <button data-open="concierge"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M4 17h16M6 17a6 6 0 0 1 12 0M12 8V6M10 6h4"/></svg>Concierge</button>
+      </div>
+      <h3 id="stay-title">Your stay</h3><p class="wci" id="stay-sub" hidden></p>
+      <div class="wct"><div><span>Check-in</span><b id="tin">2:00 PM</b></div><div><span>Check-out</span><b id="tout">12:00 noon</b></div></div>
+      <p class="wcn">Arriving early or staying a little longer? Just ask. Early <span class="nb">check-in</span> is ₱100 per hour and late <span class="nb">check-out</span> ₱200 per hour, whenever the calendar allows.</p>
+      <h3>Out and about</h3><p class="wci" id="out-intro">A tap away, whenever you're ready.</p>
+      <div class="wr">
+        <button type="button" data-ch="2"><span class="e" aria-hidden="true" data-ic="map"></span><span><b>Nearby places</b><small>The Cascade Guide to General Santos City</small></span><svg class="ar" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+        <button type="button" data-ch="3"><span class="e" aria-hidden="true" data-ic="utensils"></span><span><b>Restaurants nearby</b><small>The Cascade Table</small></span><svg class="ar" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+        <button type="button" data-ch="4"><span class="e" aria-hidden="true" data-ic="scooter"></span><span><b>Order food</b><small>Grab, GrabMart and foodpanda</small></span><svg class="ar" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+        <a id="grabtaxi" href="https://www.grab.com/ph/transport/taxi/"><span class="e" aria-hidden="true" data-ic="car"></span><span><b>Hail a GrabTaxi</b><small>Opens the Grab app · choose GrabTaxi, not GrabCar</small></span><svg class="ar" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="qm">
+        <button type="button" class="qmc" id="qmopen" aria-expanded="false" aria-controls="qmpick"><svg aria-hidden="true" width="250" height="176" viewBox="0 0 250 176" fill="none"><path d="M150 -4C140 24 168 40 206 34C232 30 246 40 256 36V-4Z" fill="#c3cabb"></path><path d="M256 118C226 112 206 126 200 148C197 160 190 170 184 180H256Z" fill="#bccaca"></path><g stroke="#d1c2ac" stroke-width="1.4"><path d="M60 -4L88 180M104 -4L128 180M196 34L174 180M40 34L256 62M44 144L200 150M52 88L256 100"></path></g><g stroke="#f6f0e6" stroke-width="8" stroke-linecap="round"><path d="M30 122C84 112 112 118 150 92S214 62 260 70"></path><path d="M134 -6C126 36 142 62 150 92S146 150 152 182"></path></g><g stroke="#7a5518" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 6"><path d="M150 92C172 80 188 68 210 62"></path><path d="M150 92C146 116 128 132 104 140"></path></g><g><circle cx="211" cy="54" r="14" fill="#5d6f58"></circle><path d="M205.5 51h11l1 9h-13zM208 51v-1.5a3 3 0 0 1 6 0V51" stroke="#fffaf0" stroke-width="1.5" stroke-linejoin="round"></path></g><g><circle cx="102" cy="140" r="14" fill="#8a5a3a"></circle><path d="M98 133v4a2 2 0 0 0 4 0v-4M100 133v14M106.5 147v-14c-2 1-2.5 3.5-2.5 7h2.5" stroke="#fffaf0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></g><ellipse cx="150" cy="95" rx="11" ry="4" fill="#1c1006" fill-opacity="0.22"></ellipse><g class="qmpin"><path d="M150 94C139 80 131 72 131 60a19 19 0 0 1 38 0c0 12-8 20-19 34z" fill="#2b1c0e"></path><path d="M141 61l9-7.5 9 7.5M143.5 60v8h13v-8" stroke="#f6dfa8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></g></svg><span class="qmt"><b>Quick maps</b><small>What’s close to <br>the house</small></span><span class="qmg">Take a look<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#f6dfa8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+        <div class="qmp" id="qmpick" role="group" aria-label="Choose a map" hidden>
+          <div class="qmh"><b>Which map would you like?</b><button type="button" id="qmclose" aria-label="Close quick maps"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+          <div class="qmo"><button type="button" data-open="nearby"><span aria-hidden="true" data-ic="map"></span><span>Nearby <br>places</span></button><button type="button" data-open="dmap"><span aria-hidden="true" data-ic="utensils"></span><span>Restaurants <br>nearby</span></button></div>
+        </div>
+      </div>
     </div>
   </div>
-  <div class="band soft"><div class="wrap">
-    <div class="head rv"><div class="orn">✦</div><h3 id="stay-title">Your stay</h3><p class="intro" id="stay-sub" hidden></p></div>
-    <div class="card times rv">
-      <div><span class="muted">Check-in</span><b id="tin">2:00 PM</b></div>
-      <div><span class="muted">Check-out</span><b id="tout">12:00 noon</b></div>
-      <p class="muted" style="grid-column:1/-1;margin:0;font-size:0.9062rem">Arriving early or staying a little longer? Just ask. Early check-in is ₱100 per hour and late check-out ₱200 per hour, whenever the calendar allows.</p>
-    </div>
-    <div class="head rv" style="margin-top:34px"><div class="orn">✦</div><h3>Out and about</h3><p class="intro" id="out-intro">A tap away, whenever you're ready.</p></div>
-    <div class="go4">
-      <button class="g4 rv" data-open="nearby" style="--glow:rgba(86,160,150,.45)"><span class="bg" data-lz="1" data-bg="url(img/home.webp)" style="background-image:none"></span><span class="e" aria-hidden="true" data-ic="map"></span><b>Nearby places</b><small>Stores, ATMs, pharmacy, fuel</small></button>
-      <button class="g4 rv" data-open="dmap" style="--glow:rgba(201,150,58,.5)"><span class="bg" data-lz="1" data-bg="url(img/ranchero-plate.webp)" style="background-image:none"></span><span class="e" aria-hidden="true" data-ic="utensils"></span><b>Restaurants nearby</b><small>Open the map around the house</small></button>
-      <button class="g4 rv" data-ch="4" style="--glow:rgba(190,110,80,.5)"><span class="bg" data-lz="1" data-bg="url(img/d-jollibee.webp)" style="background-image:none"></span><span class="e" aria-hidden="true" data-ic="scooter"></span><b>Order food</b><small>Grab, GrabMart and foodpanda</small></button>
-      <a class="g4 rv" id="grabtaxi" href="https://www.grab.com/ph/transport/taxi/" style="--glow:rgba(46,160,90,.45)"><span class="bg" data-lz="1" data-bg="url(img/grab.webp)" style="background-image:none"></span><span class="e" aria-hidden="true" data-ic="car"></span><b>Hail a GrabTaxi</b><small>Opens the Grab app · choose GrabTaxi, not GrabCar</small></a>
-    </div><p class="muted" style="margin:4px 0 8px" id="wp"></p><p style="margin:0" id="wu"></p></div>
-  </div></div>
-  <div class="band"><div class="wrap">
-    <details class="fold rv" id="tocfold"><summary><span class="th" aria-hidden="true" data-ic="book"></span><span><b>In this edition</b><small>6 chapters · tap to see them all</small></span><span class="chev">⌄</span></summary><div class="fb"><div class="toc" id="toc1"></div></div></details>
-  </div></div>
 </section>
 
 <!-- 2 THE HOUSE -->
@@ -1097,7 +1203,7 @@ html.expired #book,html.expired .dock,html.expired .sheet,html.expired .scrim,ht
     <div class="cta" style="justify-content:center"><a class="btn" href="https://m.me/61578158229299">Message us on Messenger</a></div>
     <div class="orn" style="margin-top:40px">✦</div>
     <p class="serif" style="font-style:italic;font-size:1.625rem;margin-top:4px" id="untilname">See you again soon!</p>
-    <p class="foot">© 2025–2026 Cascade Hideaway · Guest Guide v9.1</p>
+    <p class="foot">© 2025–2026 Cascade Hideaway · Guest Guide v9.3</p>
   </div></div>
 </section>
 </main>
@@ -1149,8 +1255,8 @@ html.expired #book,html.expired .dock,html.expired .sheet,html.expired .scrim,ht
 
 <aside class="sheet" id="sh-wifi" role="dialog" aria-modal="true" aria-label="Wi-Fi"><div class="grab"></div>
   <div class="shead"><h2>Wi-Fi</h2><button class="x" data-close aria-label="Close">×</button></div>
-  <div id="wifinet" class="card"><p class="label">NETWORK</p><p class="serif wfv">WelcomeToCascade-5G</p><button class="btn gold" data-copy="WelcomeToCascade-5G">Copy network</button></div>
-  <div id="wifilock"></div>
+  <div class="wfbox"><div id="wifinet" class="wfrow"><div class="wft"><p class="label">NETWORK</p><p class="serif wfv">WelcomeToCascade-5G</p></div><button class="btn" data-copy="WelcomeToCascade-5G" aria-label="Copy network">Copy</button></div>
+  <div id="wifilock"></div></div>
   <p class="muted">Fibre broadband, with backup power so it stays on through a brownout. The TV is ready with Netflix, YouTube Premium and Samsung TV Plus.</p>
 </aside>
 
@@ -1419,7 +1525,7 @@ const personalise=()=>{
  $('#lede-table').textContent=P(`${name}, from a slow morning coffee to a table worth remembering.`,'From a slow morning coffee to a table worth remembering.');
  $('#out-intro').textContent=P(`A tap away whenever you're ready, ${name}.`,"A tap away, whenever you're ready.");
  $('#conc-title').textContent=P(`At your service, ${name}`,'Concierge');
- $('#stay-title').textContent=P(`Your stay, ${name}`,'Your stay');
+ $('#stay-title').textContent=P(`Your stay, ${name}`,'Your stay');$('#wc-sub').textContent=P(`Everything for your stay, ${name}, only a tap away.`,'Everything for your stay, only a tap away.');
  $('#dear').textContent=name?`Dear ${name},`:'Dear guest,';
  $('#pdear').textContent=name?`Dear ${name},`:'Dear guest,';
  $('#pto').textContent=name?`To: ${name}`:'To: our guest';
@@ -1435,9 +1541,9 @@ const personalise=()=>{
   else if(expired){line=['Thank you for staying with us'];notice='Returning with a new booking? Begin here →'}
   else{line=['Thank you for staying with us'];notice='Your postcard is waiting for you →'}
   const pm=new Date(co+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}).toUpperCase();
-  $('#pmdate').innerHTML='GENERAL<br>SANTOS<br>'+esc(pm);$('#pmin').innerHTML='GENERAL<br>SANTOS<br>'+esc(new Date(ci+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}).toUpperCase());
- }else{line=['Check-in 2:00 PM','Check-out 12:00 noon'];const dn=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:tz}).toUpperCase();$('#pmdate').innerHTML='GENERAL<br>SANTOS<br>'+esc(dn);$('#pmin').innerHTML='GENERAL<br>SANTOS<br>'+esc(dn)}
- $('#stayline').innerHTML=line.map(x=>`<span>${esc(x)}</span>`).join('');
+  $('#pmdate').innerHTML='GENERAL<br>SANTOS<br>'+esc(pm);$('#pmin').textContent=new Date(ci+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}).toUpperCase();
+ }else{line=['Check-in 2:00 PM','Check-out 12:00 noon'];const dn=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:tz}).toUpperCase();$('#pmdate').innerHTML='GENERAL<br>SANTOS<br>'+esc(dn);$('#pmin').textContent=dn.replace(/ \d{4}$/,'')}
+ $('#stayline').innerHTML=line.map(x=>`<span>${esc(x)}</span>`).join('');$('#stayline').classList.toggle('plain',!(ci&&co)); /* no dates: the times show once, under Your stay */
  if(ci&&co){$('#tin').innerHTML=`${esc(fmtD(ci))}<small style="display:block;font:600 .95rem Raleway,sans-serif;color:var(--goldt);margin-top:4px">2:00 PM</small>`;$('#tout').innerHTML=`${esc(fmtD(co))}<small style="display:block;font:600 .95rem Raleway,sans-serif;color:var(--goldt);margin-top:4px">${esc(cot)}</small>`;const nn=Math.max(1,dayDiff(ci,co));$('#stay-sub').textContent=`${nn} night${nn>1?'s':''} with us${name?', '+name:''}. We hope every one of them is restful.`;$('#stay-sub').hidden=false}
  else{$('#tin').textContent='2:00 PM';$('#tout').textContent='12:00 noon';$('#stay-sub').hidden=true}
  if($('#tout2'))$('#tout2').textContent=co?`${cot}, ${fmtD(co)}`:'12:00 noon';
@@ -1501,7 +1607,7 @@ function renderLocks(){const ok=(G.ver&&!G.expired&&!isExpired())||!!sget(SK.ADM
  if(!sc){$('#wifilock').innerHTML=fetching;
   loadSecrets().then(x=>{if(x||!sget('ch_v2_token'))renderLocks();else $('#wifilock').innerHTML=noLoad})}
  else{const qr=wifiQR(sc.wifi_ssid||'',sc.wifi_password);
-  $('#wifilock').innerHTML=`<div class="card c">${qr?`<div class="qrbox" role="img" aria-label="QR code to join ${esc(sc.wifi_ssid||'the Wi-Fi')}">${qr}</div><p class="muted" style="margin:8px auto 0;font-size:.875rem">Point your camera at the code to join</p>`:''}</div><div class="card"><p class="label">PASSWORD</p><p class="serif brk wfv">${esc(sc.wifi_password)}</p><button class="btn gold" data-copy="${esc(sc.wifi_password)}">Copy password</button></div>`;revalSecrets()}
+  $('#wifilock').innerHTML=`<div class="wfrow"><div class="wft"><p class="label">PASSWORD</p><p class="serif brk wfv">${esc(sc.wifi_password)}</p></div><button class="btn gold" data-copy="${esc(sc.wifi_password)}" aria-label="Copy password">Copy</button></div>${qr?`<div class="wfqr"><div class="qrbox" role="img" aria-label="QR code to join ${esc(sc.wifi_ssid||'the Wi-Fi')}">${qr}</div><div><b>Joining on another device?</b><p class="muted">Point its camera at this code and it connects by itself.</p></div></div>`:''}`;revalSecrets()}
  $('#locklock').innerHTML=doorGuide}
 document.addEventListener('click',e=>{if(e.target.id!=='secretry')return;
  if(!sget('ch_v2_token')){ /* no token: staff re-open the code step (the code is never stored); a guest runs the rate-limited silent mint */
@@ -2044,7 +2150,7 @@ const HELP=[["wifi","Wi-Fi","the Wi-Fi seems slow or isn't connecting"],["ac","A
 /* ---------- render ---------- */
 const refocus=(sel)=>{const el=document.querySelector(sel);if(el)el.focus({preventScroll:true})};
 const tocHTML=CH.map((c,i)=>`<a href="#${c[0]}" data-ch="${i}"><span><span class="t">${esc(c[1])}</span><small>${esc(c[2])}</small></span><em>${i+1}</em></a>`).join('');
-$('#toc1').innerHTML=tocHTML;$('#toc2').innerHTML=tocHTML;
+$('#toc2').innerHTML=tocHTML;
 $('#amen').innerHTML=AMEN.map(a=>a.img?`<div class="tile photo rv${a.w?' wide':''}"><div class="bg" style="background-image:url(img/${a.img}.webp)"></div><div class="tx"><h4>${esc(a.h)}</h4><p>${esc(a.p)}</p></div></div>`:`<div class="tile glow rv${a.w?' wide':''}" style="${a.w?'min-height:170px':''}">${svg(a.i)}<h4>${esc(a.h)}</h4><p>${esc(a.p)}</p></div>`).join('');
 $('#runtime').innerHTML=RUN.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('');
 $('#rules').innerHTML=RULES.map(a=>`<div class="rule rv" style="--tint:${a[1]}"><span class="e" aria-hidden="true">${ic(a[0])}</span><span class="wm" aria-hidden="true">${ic(a[0])}</span><h4>${esc(a[2])}</h4><p>${esc(a[3])}</p></div>`).join('');
@@ -2153,6 +2259,10 @@ document.addEventListener('click',e=>{const d=e.target.closest('[data-ch]');if(d
  const o=e.target.closest('[data-open]');if(o){open(o.dataset.open,o);return}
  if(e.target.closest('[data-close]')||e.target===scrim)closeAll();
  const g=e.target.closest('[data-go]');if(g){closeAll();go(1,true);const f=$('#emfold');if(f)f.open=true;setTimeout(()=>document.getElementById(g.dataset.go).scrollIntoView({behavior:RM?'auto':'smooth'}),450)}});
+addEventListener('keydown',()=>document.documentElement.classList.add('kb'),{once:true,capture:true});
+/* quick maps: the card turns into two choices in the same place */
+const qmShow=on=>{$('#qmopen').hidden=on;$('#qmpick').hidden=!on;$('#qmopen').setAttribute('aria-expanded',on);(on?$('#qmpick [data-open]'):$('#qmopen')).focus({preventScroll:true})};
+$('#qmopen').addEventListener('click',()=>qmShow(true));$('#qmclose').addEventListener('click',()=>qmShow(false));
 $('#cue').addEventListener('click',()=>$('#qs').scrollIntoView({behavior:RM?'auto':'smooth'}));
 const fromHash=()=>{const k=CH.findIndex(c=>'#'+c[0]===location.hash);if(k>=0){book.scrollLeft=k*book.clientWidth}mark()};
 addEventListener('hashchange',fromHash);addEventListener('resize',()=>{book.scrollLeft=cur*book.clientWidth});
