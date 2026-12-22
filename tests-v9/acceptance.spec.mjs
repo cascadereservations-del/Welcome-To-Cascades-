@@ -23,7 +23,7 @@ for (const theme of ['day', 'night']) {
           await expect(h.page.locator('#gate')).toBeHidden();
           // the book is a horizontal pager: use the page's own dots, then scroll each chapter's own scroller (never window scroll)
           const total = await h.page.evaluate(() => document.querySelectorAll('.ch').length);
-          expect(total, 'the guide has 6 chapters').toBe(6);
+          expect(total, 'the guide has 7 chapters').toBe(7);
           expect(await h.page.locator('#dots .dot').count(), 'one dot per chapter').toBe(total);
           const visited = [];
           for (let i = 0; i < total; i++) {
@@ -54,7 +54,7 @@ for (const theme of ['day', 'night']) {
 `);
           expect(refs.length, 'the page references images').toBeGreaterThan(10);
           expect(missing, 'every referenced image resolves').toEqual([]);
-          expect(visited, 'every chapter was visited through the pager').toEqual([0, 1, 2, 3, 4, 5]);
+          expect(visited, 'every chapter was visited through the pager').toEqual([0, 1, 2, 3, 4, 5, 6]);
           expect(badImages, 'no local image failed to load in any chapter').toEqual([]);
         } else { await expect(h.page.locator('#gate')).toBeVisible(); await expect(h.page.locator('#gn')).toBeVisible(); expect(await h.page.evaluate(() => document.querySelector('#book').inert)).toBe(true); } // D-471: the name page is the first screen; the guide behind it is inert
         expect(await h.page.evaluate(() => document.documentElement.dataset.theme)).toBe(theme === 'day' ? 'light' : 'dark');

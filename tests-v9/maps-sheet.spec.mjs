@@ -358,22 +358,29 @@ test('M2m Quick maps turns into two choices in place; each opens its map sheet, 
     await expect(card).toBeVisible();
     await expect(card).toBeFocused();
   }
-  expect(await h.page.locator('#welcome a[href*="maps/search/restaurants"]').count()).toBe(0);
+  expect(await h.page.locator('#settle a[href*="maps/search/restaurants"]').count()).toBe(0);
   await clean(h);
 });
 
-test('M2o Welcome: Settle in scrolls to section 2; Nearby places, Restaurants nearby and Order food open their chapters', async ({ browser }) => {
+test('M2o Settle In is its own tab: the letter button and a swipe reach it; its tiles open the right chapters', async ({ browser }) => {
   const h = await boot(browser);
+  const at = (id) => expect(h.page.locator(`#${id}`)).toHaveClass(/cur/);
+  expect(await h.page.evaluate(() => ({ inWelcome: !!document.querySelector('#welcome .wc'), own: !!document.querySelector('#settle > .wc') }))).toEqual({ inWelcome: false, own: true });
   await h.page.locator('#cue').click();
-  await expect.poll(() => h.page.evaluate(() => Math.abs(document.querySelector('#qs').getBoundingClientRect().top))).toBeLessThanOrEqual(2);
+  await at('settle');
+  await expect.poll(() => h.page.evaluate(() => location.hash)).toBe('#settle');
   for (const [name, id] of [['Nearby places', 'city'], ['Restaurants nearby', 'table'], ['Order food', 'orderin']]) {
-    const tile = h.page.locator('.wr > *', { hasText: name });
-    await tile.scrollIntoViewIfNeeded();
-    await tile.click();
-    await expect(h.page.locator(`#${id}`)).toHaveClass(/cur/);
-    await h.page.locator('.dot').first().click();
-    await expect(h.page.locator('#welcome')).toHaveClass(/cur/);
+    await h.page.evaluate((n) => [...document.querySelectorAll('.wr > *')].find((e) => e.textContent.includes(n)).click(), name);
+    await at(id);
+    await h.page.locator('.dot').nth(1).click();
+    await at('settle');
   }
+  await h.page.keyboard.press('ArrowLeft');
+  await at('welcome');
+  await h.page.evaluate(() => { const n = document.querySelector('#notice'); n.hidden = false; n.click(); });
+  await at('farewell');
+  await h.page.evaluate(() => document.querySelector('[data-go="house-emergency"]').click());
+  await at('house');
   await expect(h.page.locator('#tocfold')).toHaveCount(0);
   await clean(h);
 });

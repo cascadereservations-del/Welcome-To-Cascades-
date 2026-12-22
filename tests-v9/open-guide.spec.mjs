@@ -208,7 +208,7 @@ test('OG7 Nearby and dining open from the first screen, a chapter deep link work
   await seed(h.context, PASS_PHONE);
   await h.page.goto(URL_ROOT + '#city', { waitUntil: 'load' });
   await expect(h.page.locator('#gate')).toBeHidden();
-  await expect.poll(() => h.page.evaluate(() => [...document.querySelectorAll('.dot')].findIndex((d) => d.getAttribute('aria-current') === 'true'))).toBe(2);
+  await expect.poll(() => h.page.evaluate(() => [...document.querySelectorAll('.dot')].findIndex((d) => d.getAttribute('aria-current') === 'true'))).toBe(3);
   await h.page.evaluate(() => document.querySelector('#dots .dot[data-ch="0"]').click());
   await openSheet(h.page, 'nearby');
   await h.page.evaluate(() => document.querySelector('.sheet.on [data-close]').click());
@@ -276,8 +276,8 @@ test('OG8c the 30 second tick sends one batch of at most 20; taps, chapters, cop
   await allowEvents(h.context);
   const batches = recordBatches(h.mock);
   await ready(h.page);
-  await h.page.evaluate(() => { document.querySelector('#dots .dot[data-ch="1"]').click(); });
-  await expect.poll(() => h.page.evaluate(() => document.querySelectorAll('.dot')[1].getAttribute('aria-current'))).toBe('true');
+  await h.page.evaluate(() => { document.querySelector('#dots .dot[data-ch="2"]').click(); });
+  await expect.poll(() => h.page.evaluate(() => document.querySelectorAll('.dot')[2].getAttribute('aria-current'))).toBe('true');
   await openSheet(h.page, 'wifi');
   await h.page.evaluate(() => document.querySelector('#sh-wifi [data-copy]').click());
   await h.page.evaluate(() => document.querySelector('.sheet.on [data-close]').click());
@@ -422,10 +422,10 @@ test('OG8g section time is sent only for 3 s or more, as whole seconds', async (
   const batches = recordBatches(h.mock);
   await ready(h.page);
   await h.page.waitForTimeout(3300);
-  await h.page.evaluate(() => document.querySelector('#dots .dot[data-ch="1"]').click());
-  await expect.poll(() => h.page.evaluate(() => document.querySelectorAll('.dot')[1].getAttribute('aria-current'))).toBe('true');
-  await h.page.evaluate(() => document.querySelector('#dots .dot[data-ch="2"]').click()); // leaves 'house' after well under 3 s
+  await h.page.evaluate(() => document.querySelector('#dots .dot[data-ch="2"]').click());
   await expect.poll(() => h.page.evaluate(() => document.querySelectorAll('.dot')[2].getAttribute('aria-current'))).toBe('true');
+  await h.page.evaluate(() => document.querySelector('#dots .dot[data-ch="3"]').click()); // leaves 'house' after well under 3 s
+  await expect.poll(() => h.page.evaluate(() => document.querySelectorAll('.dot')[3].getAttribute('aria-current'))).toBe('true');
   await hideAndShow(h.page);
   await expect.poll(() => batches.length).toBeGreaterThanOrEqual(1);
   const t = allEvents(batches).filter((e) => e.name === 'section_time');
