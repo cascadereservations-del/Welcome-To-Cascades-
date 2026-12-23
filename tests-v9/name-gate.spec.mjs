@@ -2,8 +2,8 @@ import { test, expect } from '@playwright/test';
 import { TODAY, WIFI, TOK_NAME, PASS, newPage, ready, seed, stay, ls, addDays, nameStay } from './helpers.mjs';
 
 /* D-471 lane B: the guide opens on one name page. Every server call is answered by the mock in helpers.mjs (nothing leaves this machine). Invented names only. */
-const WAIT_WIFI = 'Thank you for your patience while we find your booking. Your Wi-Fi details will appear here as soon as we do, from 3 days before you arrive. They’re also in your Airbnb check-in message.';
-const WAIT_DOOR = 'Thank you for your patience while we find your booking. Your door guide will appear here as soon as we do, from 3 days before you arrive. It’s also in your Airbnb check-in message.';
+const WAIT_WIFI = 'Thank you for your patience while we find your booking. Your Wi-Fi details will appear here as soon as we do, from 3 days before you arrive. If you booked on Airbnb, they’re also in your check-in message there.';
+const WAIT_DOOR = 'Thank you for your patience while we find your booking. Your door guide will appear here as soon as we do, from 3 days before you arrive. If you booked on Airbnb, it’s also in your check-in message there.';
 const WAIT_OFF = 'It looks like you’re offline. We’ll find your booking as soon as you’re connected again.';
 const NAME_CALLS = (h) => h.mock.callsOf('guide_name_v1');
 const clean = async (h) => { await h.context.close(); };
