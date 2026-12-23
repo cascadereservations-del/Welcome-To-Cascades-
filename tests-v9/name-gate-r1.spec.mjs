@@ -359,10 +359,10 @@ test.describe('F11 and F12 version and words', () => {
     await seed(h.context, waiting());
     await ready(h.page);
     await openSheet(h.page, 'wifi');
-    await expect(h.page.locator('#wifilock .waitc p').nth(1)).toContainText('They’re also in your Airbnb check-in message.');
+    await expect(h.page.locator('#wifilock .waitc p').nth(1)).toContainText('If you booked on Airbnb, they’re also in your check-in message there.');
     await h.page.keyboard.press('Escape');
     await openSheet(h.page, 'arrive');
-    await expect(h.page.locator('#locklock .waitc p').nth(1)).toContainText('Your door guide will appear here as soon as we do, from 3 days before you arrive. It’s also in your Airbnb check-in message.');
+    await expect(h.page.locator('#locklock .waitc p').nth(1)).toContainText('Your door guide will appear here as soon as we do, from 3 days before you arrive. If you booked on Airbnb, it’s also in your check-in message there.');
     await clean(h);
   });
 });
