@@ -878,6 +878,7 @@ html.expired #book,html.expired .dock,html.expired .sheet,html.expired .scrim,ht
 .seg button{min-height:44px}
 .ph .nx{width:44px;height:44px}
 #sh-help .cta{display:grid;grid-template-columns:1fr 1fr}#sh-help .cta .gold{grid-column:1/-1}
+#hself:empty{display:none}
 #wifilock+.muted{margin-top:16px}#sh-wifi b,#sh-wifi h3,#sh-wifi p{overflow-wrap:anywhere}
 .ch p a[href^="tel:"],td a[href^="tel:"]{display:inline-flex;align-items:center;min-height:44px}
 /* ---------- Welcome and Settle In, two tabs (approved mockup, 22 Dec 2026): the letter on linen, then the quiet by lamplight. Fixed evening look in both themes. ---------- */
@@ -1203,7 +1204,7 @@ html:not(.kb) .ch:focus-visible{outline:none} /* the browser focuses a chapter b
     </div>
     <div class="head rv" style="margin-top:40px"><h3 style="font-size:1.75rem">A thought to share?</h3><p class="intro">We're always refining the little things. Ideas and comments are warmly welcome.</p></div>
     <p style="margin:0 0 6px">cascadereservations@gmail.com</p>
-    <div class="cta" style="justify-content:center"><a class="btn" href="https://www.messenger.com/t/699640026568720">Message us on Messenger</a></div>
+    <div class="cta" style="justify-content:center"><a class="btn" href="https://m.me/699640026568720">Message us on Messenger</a></div>
     <div class="orn" style="margin-top:40px">✦</div>
     <p class="serif" style="font-style:italic;font-size:1.625rem;margin-top:4px" id="untilname">See you again soon!</p>
     <p class="foot">© 2025–2026 Cascade Hideaway · Guest Guide v9.3</p>
@@ -1230,7 +1231,7 @@ html:not(.kb) .ch:focus-visible{outline:none} /* the browser focuses a chapter b
   <div class="calls"><a class="call host" data-og-tel data-og-has hidden><b>Call <span data-og-name>our on-ground partner</span></b><span data-og-phone></span></a><a class="call host" data-og-not href="https://www.airbnb.com/guest/messages"><b>Message your host</b><span>On Airbnb, any hour</span></a><a class="call e" href="tel:911"><b>911</b><span>Emergency</span></a></div>
   <p class="muted" style="margin:12px 0 4px">For anything at all, message us first.<span data-og-has hidden> For anything time-sensitive, call <span data-og-name>our on-ground partner</span>, who can come to the house whenever you'd like someone there.</span><span data-og-not> Our on-ground partner’s number will appear here as soon as we find your booking, from 3 days before you arrive.</span></p>
   <a class="row" href="https://www.airbnb.com/guest/messages"><span><b>Message your host</b><small>Through Airbnb, any hour of the day</small></span></a>
-  <a class="row" href="https://www.messenger.com/t/699640026568720"><span><b>Booked with us directly?</b><small>Message us on Messenger, any hour of the day</small></span></a>
+  <a class="row" href="https://m.me/699640026568720"><span><b>Booked with us directly?</b><small>Message us on Messenger, any hour of the day</small></span></a>
   <button class="row" data-open="help"><span><b>Ask for a hand</b><small>Wi-Fi, aircon, water, keypad: a ready message for you</small></span></button>
   <button class="row" data-open="nearby"><span><b>Around Cascade</b><small>Stores, ATMs, pharmacy, fuel, with directions</small></span></button>
   <button class="row" data-open="wifi"><span><b>Wi-Fi</b><small>WelcomeToCascade-5G</small></span></button>
@@ -1253,8 +1254,9 @@ html:not(.kb) .ch:focus-visible{outline:none} /* the browser focuses a chapter b
   <div class="shead"><h2>Ask for a hand</h2><button class="x" data-close aria-label="Close">×</button></div>
   <p class="muted">Choose a topic and we'll prepare the message. Copy it, then send it on Airbnb or Messenger.</p>
   <div class="seg" id="htopic" role="group" aria-label="Topic"></div>
+  <p class="muted" id="hself"></p>
   <div class="tpl" id="htpl"></div>
-  <div class="cta"><button class="btn gold" id="hcopy">Copy message</button><a class="btn" href="https://www.airbnb.com/guest/messages">Airbnb</a><a class="btn" href="https://www.messenger.com/t/699640026568720">Messenger</a></div>
+  <div class="cta"><button class="btn gold" id="hcopy">Copy message</button><a class="btn" href="https://www.airbnb.com/guest/messages">Airbnb</a><a class="btn" href="https://m.me/699640026568720">Messenger</a></div>
 </aside>
 
 <aside class="sheet" id="sh-wifi" role="dialog" aria-modal="true" aria-label="Wi-Fi"><div class="grab"></div>
@@ -1332,7 +1334,7 @@ html:not(.kb) .ch:focus-visible{outline:none} /* the browser focuses a chapter b
     <button class="fw-link" id="fw-reverify" type="button">Staying with us again? <u>Verify here</u></button>
     <div class="fw-sep" aria-hidden="true"><i></i><span>We are always near</span><i></i></div>
     <div class="fw-social">
-      <a href="https://www.messenger.com/t/699640026568720" target="_blank" rel="noopener"><span data-fwic="chat"></span>Message us</a>
+      <a href="https://m.me/699640026568720" target="_blank" rel="noopener"><span data-fwic="chat"></span>Message us</a>
       <a href="https://www.facebook.com/profile.php?id=61578158229299" target="_blank" rel="noopener"><span data-fwic="fb"></span>Facebook</a>
       <a class="fw-mail" href="mailto:cascadereservations@gmail.com">cascadereservations@gmail.com</a>
     </div>
@@ -1395,7 +1397,7 @@ html:not(.kb) .ch:focus-visible{outline:none} /* the browser focuses a chapter b
       <div class="gorn" aria-hidden="true"><i></i><b></b><i></i></div>
       <p class="gsub">Please send your host a message, and we’ll gladly assist you.</p>
       <a class="btn gold gbtn" href="https://www.airbnb.com/guest/messages">Message your host</a>
-      <a class="btn glass gbtn" href="https://www.messenger.com/t/699640026568720">Message us on Messenger</a>
+      <a class="btn glass gbtn" href="https://m.me/699640026568720">Message us on Messenger</a>
     </div>
     <div class="gstep" id="g-success" hidden>
       <h2 id="g-sname">Welcome</h2>
@@ -1593,7 +1595,7 @@ function applyContact(sc){const ph=sc&&sc.onground_phone,has=!!ph&&String(ph).re
  $$('[data-og-name]').forEach(e=>e.textContent=nm);$$('[data-og-phone]').forEach(e=>e.textContent=pretty);$$('[data-og-tel]').forEach(e=>e.href='tel:'+tel)}
 const WAIT_OFF='It looks like you’re offline. We’ll find your booking as soon as you’re connected again.',waitText=what=>`Thank you for your patience while we find your booking. ${what} will appear here as soon as we do, from 3 days before you arrive. If you booked on Airbnb, ${what==='Your door guide'?'it’s':'they’re'} also in your check-in message there.`;
 function renderLocks(){const ok=(G.ver&&!G.expired&&!isExpired())||!!sget(SK.ADMIN)||passLive();
- const waitCard=(what,k)=>`<div class="card c waitc"><p class="serif" style="font-size:1.4rem;margin:0 0 6px">${what}</p><p class="muted" style="margin:0 0 12px">${navigator.onLine===false?WAIT_OFF:waitText(what)}</p><a class="btn gold wbtn" href="https://www.airbnb.com/guest/messages">Message your host</a><a class="btn wbtn" href="https://www.messenger.com/t/699640026568720">Message us on Messenger</a><button class="btn wbtn" data-open="verify" data-lk="${k}">Try another name</button></div>`;
+ const waitCard=(what,k)=>`<div class="card c waitc"><p class="serif" style="font-size:1.4rem;margin:0 0 6px">${what}</p><p class="muted" style="margin:0 0 12px">${navigator.onLine===false?WAIT_OFF:waitText(what)}</p><a class="btn gold wbtn" href="https://www.airbnb.com/guest/messages">Message your host</a><a class="btn wbtn" href="https://m.me/699640026568720">Message us on Messenger</a><button class="btn wbtn" data-open="verify" data-lk="${k}">Try another name</button></div>`;
  const lockCard=(what,k)=>`<div class="locked"><p class="serif" style="font-size:1.4rem;margin:0 0 6px">${ic('lock')}${what}</p><p class="muted" style="margin:0 0 12px">Open the link in your booking message, or confirm your booking.</p><button class="btn gold" data-open="verify" data-lk="${k}">✦ Open my stay</button></div>`;
  const sf=String(sget('cg_secfrom')||'').slice(0,10),early=/^\d{4}-\d\d-\d\d$/.test(sf)&&today()<sf&&!sget('ch_v2_token')&&!sget(SK.ADMIN);
  const opensCard=what=>`<div class="card c"><p class="serif" style="font-size:1.4rem;margin:0 0 6px">${ic('lock')}${what}</p><p class="muted" style="margin:0">Opens on ${esc(fmtD(sf))}, 3 days before you arrive.</p></div>`;
@@ -2151,7 +2153,7 @@ const PCAT=[["all","All","map"],["food","Food","utensils"],["store","Stores","ba
 const ORD=[["Kamado Japanese","foodpanda","Japanese · Sushi",11,21,"food","d-kamado"],["Mang Inasal","grab","Filipino · Chicken",10,20.5,"food","d-manginasal"],["Oona Café & Co.","grab","Coffee · Café",15,21,"food","oona"],["Tambilawan","grab","Filipino · Halal",10,21,"food","tambilawan"],["Kan-A 24/7","foodpanda","Filipino · Lugaw",0,0,"food","d-kana"],["McDonald's","grab","Fast food",0,0,"food","d-mcdo"],["Jollibee","grab","Fast food · Filipino",0,0,"food","d-jollibee"],["Chowking","grab","Chinese-Filipino",7,22,"food","d-chowking"],["Max's Chicken","foodpanda","Filipino · Fried chicken",10,21,"food","d-maxs"],["KCC Supermarket","grab","Groceries · Produce",9,19.5,"shop","d-kcc"],["7-Eleven","foodpanda","Convenience · Snacks",0,0,"shop","d-7eleven"],["RDEx Tuna Padala","grab","Frozen tuna · Pasalubong",8,18,"shop","d-rdex"],["Mercury Drug","grab","Pharmacy",0,0,"shop","d-mercury"],["S&R Membership Shopping","grab","Imported groceries · Bulk essentials · GrabMart",9,21,"shop","snr-entrance","S&R"]];
 const OCAT=[["all","All"],["food","Food"],["shop","Groceries & essentials"],["grab","Grab"],["foodpanda","foodpanda"]];
 const CHECK=[["trash","Trash in the bins"],["luggage","Belongings packed"],["bulb","Lights and aircon off"],["key","Key card on the tray"],["door","Door closed firmly"]];
-const HELP=[["wifi","Wi-Fi","the Wi-Fi seems slow or isn't connecting"],["ac","Aircon","the aircon could use a look"],["water","Water","the water or shower could use a look"],["key","Keypad","I'd like a hand with the keypad"],["other","Something else","I'd love a hand with something"]];
+const HELP=[["wifi","Wi-Fi","the Wi-Fi seems slow or isn't connecting","Try this first: unplug the router, wait a full 60 seconds, then plug it back in. Give it two or three minutes."],["ac","Aircon","the aircon could use a look","Off after a power cut? Switch it on again with its remote, on the wooden tray below the TV. A comfortable setting is 26°C on COOL."],["water","Water","the water or shower could use a look","No hot water? Flip the heater's wall switch on and give it three to five minutes. The red light means it is still heating."],["key","Keypad","I'd like a hand with the keypad","Tap the keypad to wake it, enter your code and press #. If it does not respond, message us and we will get you in."],["other","Something else","I'd love a hand with something"]];
 
 /* ---------- render ---------- */
 const refocus=(sel)=>{const el=document.querySelector(sel);if(el)el.focus({preventScroll:true})};
@@ -2221,6 +2223,7 @@ const drawP=()=>{$('#pfilter').innerHTML=PCAT.filter(c=>c[0]==='all'||POI.some(p
 $('#pfilter').addEventListener('click',e=>{const b=e.target.closest('[data-pc]');if(b){pcat=b.dataset.pc;psel=-1;$('#pdetail').hidden=true;drawP();drawMap();refocus(`[data-pc="${pcat}"]`)}});
 let htopic='wifi';
 function drawHelp(){$('#htopic').innerHTML=HELP.map(h=>`<button data-h="${h[0]}" aria-pressed="${h[0]===htopic}">${esc(h[1])}</button>`).join('');const h=HELP.find(x=>x[0]===htopic);
+ $('#hself').textContent=passLive()&&!helpPicked?'':h[3]||'';
  const stay=G.ci&&G.co?` (staying ${fmtD(G.ci)} to ${fmtD(G.co)})`:'';
  $('#htpl').textContent=passLive()&&!helpPicked?passMsg():`Hi! This is ${G.name||'your guest'} at Cascade Hideaway, Block 47 Lot 39${stay}. ${h[2][0].toUpperCase()+h[2].slice(1)}. Whenever you have a moment, thank you so much!`}
 $('#htopic').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(b){htopic=b.dataset.h;helpPicked=true;drawHelp();refocus(`[data-h="${htopic}"]`)}});
