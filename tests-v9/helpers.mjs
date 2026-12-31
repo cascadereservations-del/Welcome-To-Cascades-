@@ -67,6 +67,7 @@ export async function installMocks(context) {
     }
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
     const isSb = url.hostname.endsWith('.supabase.co');
+    if (isSb && url.pathname === '/rest/v1/app_settings') return route.fulfill({ status: 200, headers: { ...CORS, 'content-type': 'application/json' }, body: JSON.stringify(mock.sign ? [{ value: mock.sign }] : []) });
     let fn = null;
     if (isSb) {
       if (url.pathname.startsWith('/rest/v1/rpc/') || url.pathname.startsWith('/functions/v1/')) fn = url.pathname.split('/').pop();
