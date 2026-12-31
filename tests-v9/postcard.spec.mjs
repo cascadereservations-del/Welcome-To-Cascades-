@@ -50,7 +50,7 @@ test('fold arrows sit in the middle of their circle, closed and open', async ({ 
     const x = e.clientWidth / 2 + parseFloat(c.marginLeft) + parseFloat(c.width) / 2;
     return { pos: c.position, dy: Math.abs(y - e.clientHeight / 2), dx: Math.abs(x - e.clientWidth / 2) };
   }));
-  expect(off.length).toBe(3); // "In this edition" left the welcome chapter, 22 Dec 2026
+  expect(off.length).toBe(12); // v9.4: weather or emergency folds, four on the arriving sheet, six how-to notes
   for (const o of off) { expect(o.pos).toBe('absolute'); expect(o.dy).toBeLessThan(1.6); expect(o.dx).toBeLessThan(1); }
   await h.context.close();
 });

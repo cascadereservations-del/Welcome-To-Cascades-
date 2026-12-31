@@ -21,7 +21,7 @@
  *   + Cached API responses tagged with x-sw-cached-at header for debugging
  * ============================================================ */
 
-const SHELL_CACHE   = 'cascade-shell-v22';
+const SHELL_CACHE   = 'cascade-shell-v23';
 const RUNTIME_CACHE = 'cascade-runtime-v3';
 
 // Bump SHELL_CACHE name (above) whenever index.html changes — old cache auto-purges on activate.
@@ -38,6 +38,7 @@ const SHELL_URLS = [
   '/Welcome-To-Cascades-/apple-touch-icon-180.png',
   '/Welcome-To-Cascades-/favicon-32.png',
   '/Welcome-To-Cascades-/img/smartlock.webp',   // door guide image: must work offline at the door
+  '/Welcome-To-Cascades-/img/how-gate.webp',     // the gate, for finding the house on weak signal
   '/Welcome-To-Cascades-/img/logo.png',
   '/Welcome-To-Cascades-/img/logo-light.png',     // welcome header
   '/Welcome-To-Cascades-/img/welcome-counter.webp', // welcome photo, phone

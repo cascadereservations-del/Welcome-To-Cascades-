@@ -15,7 +15,7 @@ window.__cgHm={take:function(){var p=P;P=null;return p},peek:function(){return !
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Cascade Guide">
-<title>Cascade Guest Guide v9.3</title>
+<title>Cascade Guest Guide v9.4</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=Pinyon+Script&family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet" crossorigin>
 <style>
@@ -989,6 +989,31 @@ html.gp .wli i,body:has(#gate:not([hidden])) .wli i{background-image:none} /* be
 }
 @media(min-width:900px) and (max-width:1099.98px){.wq button{flex-direction:column;gap:6px;min-height:76px;font-size:.875rem}.wr{grid-template-columns:1fr}}
 
+/* ---------- v9.4 (31 Dec 2026): the approved mockup. Light surfaces only where they matter; places first, how-to last. ---------- */
+#stagebtn#stagebtn[hidden],.venue[hidden],.ord[hidden]{display:none!important}.moreb{margin:6px 0 22px}
+@media(max-width:599.98px){.wlp{padding-top:92px;padding-bottom:calc(var(--iw)*.405)}.letter{padding-top:4px;padding-bottom:104px}.letter p{margin-bottom:4px;line-height:1.38}.letter .dear{margin-bottom:4px}.letter .sig{margin-top:20px;font-size:2.25rem;line-height:1}.letter .team{margin-top:-2px;line-height:1.2}
+ .wc{padding-top:clamp(196px,60vw,258px)}.wc .stay:has(span){margin-top:16px}.wq{margin-top:16px}}
+.wq button{min-height:84px;gap:8px}.wq button.go{background:rgba(255,246,228,.12);color:#fffaf0;box-shadow:inset 0 0 0 1px rgba(255,240,215,.14)}.wq button.go svg{stroke:#f2d79c;color:#f2d79c}
+:root:not([data-day]) :is(#orders .btn.gold,#gems .btn.gold,.corner .btn.gold){background:linear-gradient(180deg,rgba(214,170,92,.30),rgba(201,150,58,.18))!important;border:1px solid rgba(214,170,92,.55)!important;color:#F3E3C2!important;box-shadow:inset 0 1px 0 rgba(255,240,210,.22)!important;text-shadow:none!important}:root:not([data-day]) #orders .btn.gold *{color:inherit;stroke:currentColor}:root:not([data-day]) #orders .btn.gold::before,:root:not([data-day]) #orders .btn.gold::after{display:none}
+:root:not([data-day]) :is(.filters,#htopic) button[aria-pressed=true]{background:rgba(214,170,92,.24)!important;border-color:rgba(224,183,101,.75)!important;color:#fbeccb!important}
+@media(max-height:480px) and (min-width:560px) and (max-width:899.98px){.wc{padding-top:84px}.wch h2 br{display:none}.wch h2::after,.wch #wc-sub{display:none}.wc .stay:has(span){margin-top:10px}.wq{margin-top:12px;grid-template-columns:repeat(6,minmax(0,1fr))}.wlp{padding-top:78px}.wlp .sc{font-size:3rem}.wlp .cp{font-size:3rem}.wlp .hi{margin-top:2px}}
+.wlb,.wlb:hover{width:auto;min-width:160px;min-height:44px;margin:0 auto;background:none;border-radius:22px;color:#54370c;font-size:.8125rem;letter-spacing:.2em;gap:8px;text-shadow:0 0 14px rgba(214,165,74,.75),0 0 3px rgba(255,240,205,.9);animation:wlglow 3.6s ease-in-out infinite}.wlb svg{width:13px;height:13px;filter:drop-shadow(0 0 5px rgba(214,165,74,.8))}@keyframes wlglow{50%{opacity:.84}}@media(min-width:600px){.wlb,.wlb:hover{margin-top:16px;font-size:.9375rem}}@media(prefers-reduced-motion:reduce){.wlb{animation:none}}
+.gt{font-weight:700;color:#f0cf8e;text-shadow:0 0 14px rgba(224,183,101,.45);background:linear-gradient(90deg,rgba(224,183,101,.7),rgba(224,183,101,.15)) 0 100%/100% 1px no-repeat;padding-bottom:1px}:root[data-day] #book :is(#house,#city,#table,#orderin) .gt,:root[data-day] .sheet .gt{color:#6b4a14;text-shadow:0 0 12px rgba(214,165,74,.5);background-image:linear-gradient(90deg,rgba(134,96,28,.6),rgba(134,96,28,.12))}
+#grabtaxi{background:linear-gradient(180deg,rgba(214,170,92,.2),rgba(201,150,58,.09));box-shadow:inset 0 0 0 1px rgba(224,183,101,.5),0 0 22px rgba(224,183,101,.12)}
+.ga .gr{display:flex;gap:14px;align-items:flex-start;margin-top:20px}.ga .gr+.gr{border-top:1px solid rgba(214,170,92,.22);padding-top:20px}.ga .gr .e{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgba(214,170,92,.16);color:var(--ico)}.ga .gr .i{width:22px;height:22px}.ga h4{margin:0 0 4px;font-size:1.0625rem}.ga .gr p{margin:0;line-height:1.6}.ga .btn .i{width:18px;height:18px}
+#city-sights .venue:first-child .ph img{transform:scale(1.55);transform-origin:50% 0}
+#farewell .band.glow{position:relative;background:linear-gradient(180deg,#0d0f0c,#14110d)!important;color:#fffaf0}#farewell .band.glow :is(.intro,.muted,.foot,p){color:rgba(255,250,240,.86)!important}#farewell .band.glow :is(h3,.serif){color:#fffaf0!important}#farewell .band.glow .glassgold{background:linear-gradient(160deg,rgba(255,240,215,.12),rgba(255,240,215,.04))!important;border-color:rgba(214,170,92,.4)!important}#farewell .band.glow .btn{background:rgba(255,250,240,.08)!important;border-color:rgba(255,240,215,.26)!important;color:#fffaf0!important}#farewell .band.glow .btn.gold{background:linear-gradient(180deg,rgba(214,170,92,.34),rgba(201,150,58,.2))!important;border-color:rgba(214,170,92,.6)!important}#farewell .band.glow::before,#farewell .band.glow::after{display:none}
+#farewell{background:#14110d!important}
+.hw .fold{margin:8px 0}.hw .fold>summary{padding:10px 14px;min-height:60px}.hw .fold>summary .th{width:44px;height:44px;border-radius:12px}.hw .fb>img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:16px;margin-bottom:18px}.hw .steps li:last-child{padding-bottom:6px}.hw .steps li,.arv .steps li{padding-bottom:18px;min-height:36px;display:block}.hw .steps li>span,.arv .steps li>span{color:var(--ink);padding-top:4px}
+.arv .ph2{display:block;width:100%;height:170px;object-fit:cover;border-radius:16px;margin-bottom:14px}.h4{font:700 1.0625rem/1.35 Raleway,sans-serif}.arv .h4{margin:0 0 8px}.arv .stp{margin:26px 0 14px;font-size:1.6rem}
+.six{list-style:none;margin:0;padding:0;display:grid;gap:14px}.six li{display:flex;gap:14px;align-items:center;font-size:1rem;line-height:1.4}.six .e{flex:none;display:grid;place-items:center;width:24px;color:var(--ico)}.six .i{width:22px;height:22px}
+#stagebtn[hidden],.venue[hidden],.ord[hidden]{display:none!important}.moreb{margin:6px 0 22px}#places .ph,#dining .ph{height:auto;aspect-ratio:4/3.4}.sw2{display:flex;gap:18px;align-items:center;margin-top:16px;text-align:left}.sw2 p{margin:0}
+#sh-help #htopic{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}#sh-help #htopic button{padding:0 4px;font-size:.875rem}#sh-help .cta .btn{white-space:nowrap}#sh-help #hcopy{background:linear-gradient(180deg,rgba(224,183,101,.34),rgba(201,150,58,.2));border-color:rgba(224,183,101,.6);color:#fffaf0;box-shadow:inset 0 1px 0 rgba(255,244,222,.2)}#sh-help .card .cta{display:flex}#sh-help .card .cta .btn{flex:1}#sh-help .label{margin:0 0 12px}
+#farewell .ckl2{margin-top:22px}#farewell .band.dark .ckc{background:linear-gradient(180deg,rgba(255,250,240,.1),rgba(255,250,240,.03) 52%),rgba(20,24,34,.42)!important;border-color:rgba(255,240,215,.22)!important;color:#fffaf0;box-shadow:inset 0 1px 0 rgba(255,244,222,.16)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}#farewell .band.dark .ckc .e{color:#f2d79c}#farewell .band.dark .ckc .tick{border-color:#e0b765}#farewell .band.dark .ckc[aria-checked=true] .tick{background:#c9963a}#farewell .late{margin:18px auto 0;max-width:34ch;font-size:.9375rem;line-height:1.6;color:rgba(255,250,240,.88)}#farewell .meet{margin:56px 0 18px;font-size:2.4rem}
+#city-phrases table{table-layout:fixed;width:100%}#phrases td{overflow-wrap:anywhere;white-space:normal}.ph{touch-action:pan-x pan-y pinch-zoom}#farewell #ckcount{margin:0}#farewell .done{color:#fffaf0}#farewell .done .muted{color:rgba(255,250,240,.86)}
+.arv .wfbox{margin-top:16px}.arv .fold{margin:10px 0}#lockfold .fb>div>:last-child{margin-bottom:0}
+@media(max-width:899.98px){.wlb{position:sticky;bottom:78px;z-index:3;display:flex;width:auto}.wlb::before{content:"";position:absolute;z-index:-1;inset:-2px -50vw -96px;background:linear-gradient(180deg,rgba(229,219,205,0),#e5dbcd 16px)}}
+
 /* ---------- Wi-Fi sheet: one card, copy beside each value, the code for other devices ---------- */
 .wfbox{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:6px 20px;margin:0 0 16px}
 .wfrow{display:flex;align-items:center;gap:14px;min-height:84px;padding:14px 0}
@@ -1023,12 +1048,9 @@ html:not(.kb) .ch:focus-visible{outline:none} /* the browser focuses a chapter b
     </div>
     <article class="letter" aria-label="A letter from your host">
       <p class="dear" id="dear">Dear guest,</p>
-      <p>Cascade Hideaway brings together the ease of a hotel and the warmth of a Filipino home.</p>
-      <p>We've prepared every corner with you in mind: soft light, calm rooms and small touches to help you slow down.</p>
-      <p>Whether you're here for work or for rest, we hope you find the quiet you came for. This home is yours to enjoy.</p>
-      <p>Everything you need is just below.</p>
+      <p>The ease of a hotel, the warmth of a Filipino home. We hope you find the quiet you came for.</p>
       <div class="sig">Marifel</div><div class="team">&amp; The Cascade Team</div>
-      <button type="button" class="wlb" id="cue" data-ch="settle">SETTLE IN</button>
+      <button type="button" class="wlb" id="cue" data-ch="settle">SETTLE IN<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
     </article>
   </div>
 </section>
@@ -1044,19 +1066,19 @@ html:not(.kb) .ch:focus-visible{outline:none} /* the browser focuses a chapter b
       <button type="button" class="vchip" id="vchip" data-open="verify" hidden>Confirm to see Wi-Fi and stay</button>
       <a class="notice" id="notice" href="#farewell" data-ch="farewell" hidden></a>
       <div class="wq">
+        <button data-open="arrive" id="qarrive"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><span id="qarrive-t">Getting here</span></button>
         <button data-open="wifi"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/></svg>Wi-Fi</button>
-        <button data-open="arrive" id="qarrive"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Getting here</button>
-        <button data-open="concierge"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M4 17h16M6 17a6 6 0 0 1 12 0M12 8V6M10 6h4"/></svg>Concierge</button>
+        <button data-open="help"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M4 17h16M6 17a6 6 0 0 1 12 0M12 8V6M10 6h4"/></svg>Ask for a hand</button>
+        <button class="go" data-ch="city"><span data-ic="map"></span>Explore</button>
+        <button class="go" data-ch="table"><span data-ic="utensils"></span>Dine</button>
+        <button class="go" data-ch="orderin"><span data-ic="scooter"></span>Order in</button>
       </div>
       <h3 id="stay-title">Your stay</h3><p class="wci" id="stay-sub" hidden></p>
       <div class="wct"><div><span>Check-in</span><b id="tin">2:00 PM</b></div><div><span>Check-out</span><b id="tout">12:00 noon</b></div></div>
       <p class="wcn">Arriving early or staying a little longer? Just ask. Early <span class="nb">check-in</span> is ₱100 per hour before 2:00 PM and late <span class="nb">check-out</span> ₱200 per hour after noon, whenever the calendar allows.</p>
       <h3>Out and about</h3><p class="wci" id="out-intro">A tap away, whenever you're ready.</p>
       <div class="wr">
-        <button type="button" data-ch="city"><span class="e" aria-hidden="true" data-ic="map"></span><span><b>Nearby places</b><small>The Cascade Guide to General Santos City</small></span><svg class="ar" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
-        <button type="button" data-ch="table"><span class="e" aria-hidden="true" data-ic="utensils"></span><span><b>Restaurants nearby</b><small>The Cascade Table</small></span><svg class="ar" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
-        <button type="button" data-ch="orderin"><span class="e" aria-hidden="true" data-ic="scooter"></span><span><b>Order food</b><small>Grab, GrabMart and foodpanda</small></span><svg class="ar" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
-        <a id="grabtaxi" href="https://www.grab.com/ph/transport/taxi/"><span class="e" aria-hidden="true" data-ic="car"></span><span><b>Hail a GrabTaxi</b><small>Opens the Grab app · choose GrabTaxi, not GrabCar</small></span><svg class="ar" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></a>
+        <a id="grabtaxi" href="https://www.grab.com/ph/transport/taxi/"><span class="e" aria-hidden="true" data-ic="car"></span><span><b><span class="gt">Book a GrabTaxi</span></b><small>Often the easiest ride. Opens the Grab app.</small></span><svg class="ar" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></a>
       </div>
       <div class="qm">
         <button type="button" class="qmc" id="qmopen" aria-expanded="false" aria-controls="qmpick"><svg aria-hidden="true" width="250" height="176" viewBox="0 0 250 176" fill="none"><path d="M150 -4C140 24 168 40 206 34C232 30 246 40 256 36V-4Z" fill="#c3cabb"></path><path d="M256 118C226 112 206 126 200 148C197 160 190 170 184 180H256Z" fill="#bccaca"></path><g stroke="#d1c2ac" stroke-width="1.4"><path d="M60 -4L88 180M104 -4L128 180M196 34L174 180M40 34L256 62M44 144L200 150M52 88L256 100"></path></g><g stroke="#f6f0e6" stroke-width="8" stroke-linecap="round"><path d="M30 122C84 112 112 118 150 92S214 62 260 70"></path><path d="M134 -6C126 36 142 62 150 92S146 150 152 182"></path></g><g stroke="#7a5518" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 6"><path d="M150 92C172 80 188 68 210 62"></path><path d="M150 92C146 116 128 132 104 140"></path></g><g><circle cx="211" cy="54" r="14" fill="#5d6f58"></circle><path d="M205.5 51h11l1 9h-13zM208 51v-1.5a3 3 0 0 1 6 0V51" stroke="#fffaf0" stroke-width="1.5" stroke-linejoin="round"></path></g><g><circle cx="102" cy="140" r="14" fill="#8a5a3a"></circle><path d="M98 133v4a2 2 0 0 0 4 0v-4M100 133v14M106.5 147v-14c-2 1-2.5 3.5-2.5 7h2.5" stroke="#fffaf0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></g><ellipse cx="150" cy="95" rx="11" ry="4" fill="#1c1006" fill-opacity="0.22"></ellipse><g class="qmpin"><path d="M150 94C139 80 131 72 131 60a19 19 0 0 1 38 0c0 12-8 20-19 34z" fill="#2b1c0e"></path><path d="M141 61l9-7.5 9 7.5M143.5 60v8h13v-8" stroke="#f6dfa8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></g></svg><span class="qmt"><b>Quick maps</b><small>What’s close to <br>the house</small></span><span class="qmg">Take a look<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#f6dfa8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
@@ -1076,34 +1098,21 @@ html:not(.kb) .ch:focus-visible{outline:none} /* the browser focuses a chapter b
     <div class="head rv"><div class="orn">✦</div><h3>Curated for your comfort</h3><p class="intro">Everything here was chosen so you can simply arrive and rest.</p></div>
     <div class="amen" id="amen"></div>
   </div></div>
-  <div class="band soft" id="house-security"><div class="wrap">
-    <div class="head rv"><div class="orn">✦</div><h3>Rest easy</h3><p class="intro">A few things in place, so you can rest and park with an easy mind.</p></div>
-    <div class="grid">
-      <div class="card rv"><h4>Outdoor CCTV</h4><p class="muted" style="margin:0">A single exterior camera watches over the parking area and the approach, so your car is looked after through the night.</p></div>
-      <div class="card rv"><h4>Gate pod lock</h4><p class="muted" style="margin:0">An extra lock for the gate, should you like one. You'll find it indoors with the key card and remotes.</p></div>
-      <div class="card rv" style="grid-column:1/-1;text-align:center"><h4>Your privacy indoors is absolute</h4><p class="muted" style="margin:0">The one camera faces the parking area only. Inside, the house is entirely yours, with no cameras, microphones or recording devices of any kind.</p></div>
-    </div>
-  </div></div>
-  <div class="band" id="house-power"><div class="wrap">
-    <div class="head rv"><div class="orn">✦</div><h3>Should the power dip</h3><p class="intro">Brownouts visit GenSan now and then. The house is ready for them, so your evening carries on in comfort.</p></div>
-    <div class="chips3 rv">
-      <div class="chip3"><span class="e" aria-hidden="true" data-ic="drop"></span><b>Water</b><small>runs as usual</small></div>
-      <div class="chip3"><span class="e" aria-hidden="true" data-ic="wifi"></span><b>Wi-Fi</b><small>on backup power</small></div>
-      <div class="chip3"><span class="e" aria-hidden="true" data-ic="torch"></span><b>Light</b><small>charged and ready</small></div>
-    </div>
-    <details class="fold rv"><summary><span class="th" data-lz="1" data-bg="url(img/ecoflow.webp)" style="background-image:none"></span><span><b>Your EcoFlow RIVER 3</b><small>Keeps phones, laptops, lights and fans going · tap for the guide</small></span><span class="chev">⌄</span></summary>
-      <div class="fb"><p class="meta" style="margin-top:4px">245Wh · up to 300W · beside the TV unit, already set up for you</p>
-        <ol class="steps"><li>Glance at the display to see the charge.</li><li>Hold the main button to switch it on.</li><li>Press the AC button to wake the outlets.</li><li>Plug in, and carry on with your evening.</li></ol>
-        <p class="label">ROUGHLY HOW LONG A FULL CHARGE LASTS</p>
-        <table><tbody id="runtime"></tbody></table>
-        <p class="note" style="margin:16px 0 10px;text-align:left">Use the EcoFlow for phones, laptops, lights and fans. The kettle, microwave and induction stove are best kept on wall power. Please leave its vents clear.</p>
-        <p class="muted" style="font-size:0.9062rem;margin:0">When the power returns, plug it into the wall and it will be full again in one to two hours.</p>
-      </div></details>
-  </div></div>
   <div class="band soft" id="house-rules"><div class="wrap">
-    <div class="head rv"><div class="orn">✦</div><h3>A few gentle courtesies</h3><p class="intro">Small kindnesses that keep the house peaceful for you, and for our neighbours.</p></div>
-    <div class="grid" id="rules"></div>
+    <div class="head rv"><div class="orn">✦</div><h3>A few gentle courtesies</h3><p class="intro">Small kindnesses that keep the house peaceful.</p></div>
+    <div class="card rv"><ul class="six" id="rules"></ul></div>
     <div class="card rv c"><h4>Staying five nights or more?</h4><p class="muted" style="margin:0">We'd love to treat you to a complimentary mid-stay clean: fresh beds and bath, and supplies restocked. Just tell us a time that suits you.</p><p class="muted" style="margin:10px auto 0">If the indoor bins fill up, the large outdoor bin is yours to use, or send us a note and we'll gladly collect.</p></div>
+  </div></div>
+  <div class="band" id="house-earth"><div class="wrap"><div class="glassgold rv"><div class="c"><div class="orn">✦</div><h3>Lighter on the earth</h3><p class="intro">Quiet automations help the house use less electricity when no one is home.</p></div><div class="sw2"><svg role="img" aria-label="Wall switch with two keys. The lower key has two raised lines." width="72" height="92" viewBox="0 0 78 98" style="flex:none"><rect x="1" y="1" width="76" height="96" rx="12" fill="none" stroke="#c9a66a"/><rect x="10" y="10" width="58" height="36" rx="6" fill="rgba(255,246,228,.08)" stroke="#8d7550"/><rect x="10" y="52" width="58" height="36" rx="6" fill="rgba(224,183,101,.2)" stroke="#e0b765" stroke-width="1.6"/><path d="M29 65h20M29 74h20" stroke="#e0b765" stroke-width="3" stroke-linecap="round"/></svg><p><b>Heading out?</b> Lights off, then press the key with two lines. <b>Back home?</b> The blank key wakes the appliances.</p></div></div></div></div>
+  <div class="band soft" id="house-security"><div class="wrap"><div class="card rv c"><h4>Your privacy</h4><p class="muted" style="margin:0">One camera outside watches over the parking area. There are no cameras or microphones inside.</p></div></div></div>
+  <div class="band hw" id="house-how"><div class="wrap">
+    <div class="head rv"><div class="orn">✦</div><h3>A quick reminder</h3><p class="intro">The same notes as the printed guide in the house.</p></div>
+    <details class="fold rv"><summary><span class="th" aria-hidden="true" data-lz="1" data-bg="url(img/how-hotwater.webp)" style="background-image:none"></span><span><b>Hot water</b><small>Give it three to five minutes</small></span><span class="chev">⌄</span></summary><div class="fb"><img src="img/how-hotwater.webp" loading="lazy" alt="" width="800" height="450"><ol class="steps"><li><span>Flip the heater's wall switch on.</span></li><li><span>Give it three to five minutes. The red light means it is still warming.</span></li></ol><p class="muted" style="margin:0">Switch it off after your shower.</p><div class="cta"><button type="button" class="btn" data-open="help" data-ht="water">Message us</button></div></div></details>
+    <details class="fold rv"><summary><span class="th" aria-hidden="true" data-lz="1" data-bg="url(img/how-aircon.webp)" style="background-image:none"></span><span><b>Aircon</b><small>25°C on COOL is a gentle start</small></span><span class="chev">⌄</span></summary><div class="fb"><img src="img/how-aircon.webp" loading="lazy" alt="" width="800" height="450"><ol class="steps"><li><span>The remote is on the wooden tray below the TV.</span></li><li><span>Choose COOL and 25°C.</span></li></ol><div class="cta"><button type="button" class="btn" data-open="help" data-ht="ac">Message us</button></div></div></details>
+    <details class="fold rv"><summary><span class="th" aria-hidden="true" data-lz="1" data-bg="url(img/how-tv.webp)" style="background-image:none"></span><span><b>TV and Netflix</b><small>Two buttons on the remote</small></span><span class="chev">⌄</span></summary><div class="fb"><img src="img/how-tv.webp" loading="lazy" alt="" width="800" height="450"><ol class="steps"><li><span>Press power at the top of the remote. Hold it for three seconds if the TV is slow to wake.</span></li><li><span>Press Home for Netflix and YouTube.</span></li></ol><p class="muted" style="margin:0">If a login page appears, message us. No need to sign in or out.</p><div class="cta"><button type="button" class="btn" data-open="help" data-ht="tv">Message us</button></div></div></details>
+    <details class="fold rv"><summary><span class="th" aria-hidden="true" data-lz="1" data-bg="url(img/how-cooker.webp)" style="background-image:none"></span><span><b>Induction cooker</b><small>Pan first, then POWER</small></span><span class="chev">⌄</span></summary><div class="fb"><img src="img/how-cooker.webp" loading="lazy" alt="" width="800" height="450"><ol class="steps"><li><span>Place a pan on the centre of the glass and press POWER.</span></li><li><span>Use + and - for the heat. Four or five suits most cooking.</span></li></ol><p class="muted" style="margin:0">Our pans all work on it. Exhaust fan on, please.</p><div class="cta"><button type="button" class="btn" data-open="help" data-ht="cooker">Message us</button></div></div></details>
+    <details class="fold rv"><summary><span class="th" aria-hidden="true" data-lz="1" data-bg="url(img/how-washer.webp)" style="background-image:none;background-position:88% 50%"></span><span><b>Washing machine</b><small>Open the faucet valve first</small></span><span class="chev">⌄</span></summary><div class="fb"><img src="img/how-washer.webp" loading="lazy" alt="" width="800" height="450"><ol class="steps"><li><span>Open the faucet valve.</span></li><li><span>Add your detergent, close the lid and choose a cycle.</span></li></ol><p class="muted" style="margin:0">A drying rack is there for you.</p><div class="cta"><button type="button" class="btn" data-open="help" data-ht="other">Message us</button></div></div></details>
+    <details class="fold rv"><summary><span class="th" aria-hidden="true" data-lz="1" data-bg="url(img/how-power.webp)" style="background-image:none"></span><span><b>If the power dips</b><small>Wi-Fi and water carry on</small></span><span class="chev">⌄</span></summary><div class="fb"><img src="img/how-power.webp" loading="lazy" alt="" width="800" height="450"><ol class="steps"><li><span>The emergency light is on top of the fridge.</span></li><li><span>For phones, laptops, lights and fans: hold the main button on the EcoFlow, press AC, and plug in.</span></li></ol><p class="muted" style="margin:0">Please keep the kettle, microwave and cooker off it.</p><p class="label" style="margin-top:18px">ROUGHLY HOW LONG A FULL CHARGE LASTS</p><table><tbody id="runtime"></tbody></table><div class="cta"><button type="button" class="btn" data-open="help" data-ht="power">Message us</button></div></div></details>
   </div></div>
   <div class="band" id="house-emergency"><div class="wrap">
     <details class="fold rv" id="emfold"><summary><span class="th" aria-hidden="true" data-ic="lifebuoy"></span><span><b>If you ever need us urgently</b><small>A calm guide, the nearest hospital and numbers · tap to open</small></span><span class="chev">⌄</span></summary>
@@ -1118,15 +1127,11 @@ html:not(.kb) .ch:focus-visible{outline:none} /* the browser focuses a chapter b
 
 <!-- 3 CITY -->
 <section class="ch" id="city" aria-label="Chapter 4 of 7: The Cascade Guide to General Santos">
-  <div class="cover"><div class="slides" data-slides="highlands,fishport,lakesebu,gumasa,sanchez"></div><div><span class="kicker">CHAPTER 4 OF 7</span><h1>The Cascade Guide to General Santos</h1><p class="lede" id="lede-city">The Tuna Capital, at an unhurried pace.</p></div></div>
-  <div class="band soft" id="city-around"><div class="wrap">
-    <div class="head rv"><div class="orn">✦</div><h3>Getting around</h3><p class="intro">Two easy ways to see the city.</p></div>
-    <div class="grid">
-      <div class="card rv"><h4>GrabTaxi</h4><p class="muted" style="margin:0">In GenSan, Grab sends metered taxis, so choose <b>GrabTaxi</b>, not GrabCar, for the quickest pickup. Flying early? Use <b>Reserve</b> the night before and sleep easy.</p></div>
-      <div class="card rv"><h4>Tricycles at Bria's gate</h4><p class="muted" style="margin:0">Tricycles wait just outside the village gate, perfect for short trips to Robinsons or a nearby café. Agree on the fare first, and bring small bills.</p></div>
-    </div>
-    <div class="card rv c" style="margin-top:16px"><p class="label">AROUND CASCADE</p><p class="muted" style="margin:0 0 12px">See what's close to the house on the map.</p><button class="btn gold" data-open="nearby"><span data-ic="map"></span>Nearby places, with directions</button><div class="nearby"><a href="https://www.google.com/maps/search/tourist+attractions/@6.1545469,125.1852321,15z"><span data-ic="compass"></span>Attractions</a><a href="https://www.google.com/maps/search/cafes/@6.1545469,125.1852321,15z"><span data-ic="coffee"></span>Cafés</a><button type="button" data-open="dmap"><span data-ic="utensils"></span>Restaurants</button><a href="https://www.google.com/maps/search/atm/@6.1545469,125.1852321,15z"><span data-ic="banknote"></span>ATMs</a><a href="https://www.google.com/maps/search/pharmacy/@6.1545469,125.1852321,15z"><span data-ic="pill"></span>Pharmacies</a><a href="https://www.google.com/maps/search/grocery+store/@6.1545469,125.1852321,15z"><span data-ic="cart"></span>Groceries</a></div></div>
-  </div></div>
+  <div class="cover"><div class="slides" data-slides="highlands,fishport,lakesebu,gumasa,sanchez"></div><div><span class="kicker">CHAPTER 4 OF 7</span><h1>The Cascade Guide to General Santos</h1><p class="lede" id="lede-city">The Tuna Capital, at an unhurried pace.</p><div class="cta" style="justify-content:center"><button type="button" class="btn glass" data-open="nearby"><span data-ic="map"></span>Nearby places map</button></div></div></div>
+  <div class="band" id="city-around"><div class="wrap"><div class="glassgold ga rv"><div class="c"><div class="orn">✦</div><h3>Getting around</h3><p class="intro">Two easy ways to see the city.</p></div>
+    <div class="gr"><span class="e" aria-hidden="true" data-ic="car"></span><div><h4>We suggest <span class="gt">GrabTaxi</span> first</h4><p>Often the easiest ride around the city, right from your Grab app. For an early flight, you may like to reserve the night before.</p></div></div>
+    <div class="gr"><span class="e" aria-hidden="true"><svg class="i" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17" r="2.5"/><circle cx="18.5" cy="17" r="2.5"/><path d="M8 17h8M3 14V9a3 3 0 0 1 3-3h7l2 5h3a3 3 0 0 1 3 3M9 6v5h6"/></svg></span><div><h4>Tricycles at the village gate</h4><p>Handy for short trips to Robinsons or a nearby café. It helps to settle the fare before you go and keep small bills ready.</p></div></div>
+    <div class="cta" style="justify-content:center"><a class="btn" href="https://www.grab.com/ph/transport/taxi/"><span data-ic="car"></span><span class="gt">Book a GrabTaxi</span></a></div></div></div></div>
   <div id="places"></div>
   <div class="band soft" id="city-malls"><div class="wrap"><div class="head rv"><div class="orn">✦</div><h3>Shopping</h3><p class="intro">Air-conditioned afternoons, close by.</p></div><div id="malls"></div>
     <div id="snrcard"></div></div></div>
@@ -1142,7 +1147,7 @@ html:not(.kb) .ch:focus-visible{outline:none} /* the browser focuses a chapter b
     <div class="filters" id="dfilter" role="group" aria-label="Filter dining"></div>
     <div class="dmapbar"><button type="button" class="btn" data-open="dmap"><span data-ic="map"></span>Dining map</button></div>
     <div id="dining"></div>
-    <p class="note rv">One gentle request: after an evening out, let a Grab bring you home, and keep the house hushed from 10:00 PM for our neighbours. Thank you.</p>
+    <p class="note rv">One gentle request: after an evening out, let a <span class="gt">GrabTaxi</span> bring you home, and keep the house hushed from 10:00 PM for our neighbours. Thank you.</p>
   </div></div>
   <div class="band soft"><div class="wrap"><div class="head rv"><div class="orn">✦</div><h3>Just around the corner</h3><p class="intro">Little neighbourhood favourites, a short stroll away.</p></div><div class="corner" id="gems"></div></div></div>
 </section>
@@ -1171,8 +1176,12 @@ html:not(.kb) .ch:focus-visible{outline:none} /* the browser focuses a chapter b
 <section class="ch" id="farewell" aria-label="Chapter 7 of 7: Until we meet again">
   <div class="band dark" style="padding:56px 0 56px;isolation:isolate"><div class="scene" id="scene"></div><div class="wrap c">
     <span class="kicker">CHAPTER 7 OF 7</span>
-    <h1 style="font-size:clamp(42px,11.5vw,60px);margin:12px 0 6px">Until we meet again</h1>
-    <p class="intro" style="margin-bottom:26px">A little something before you go.</p>
+    <h1 id="fwh" style="font-size:clamp(42px,11.5vw,60px);margin:12px 0 6px">Before you go</h1>
+    <p class="intro" id="fwi" style="margin:0">Check-out is at 12 noon.</p><p class="intro" id="ckcount" role="status">Five little things, and you're all set.</p>
+    <div class="ckl2" id="checks"></div>
+    <div class="done" id="done" role="status" aria-live="polite"><p class="serif" id="donemsg">All set. Thank you!</p><p class="muted" style="margin:6px 0 0">Safe travels, and see you again soon.</p></div>
+    <p class="late">Like a little more time? Message us before noon. It's ₱200 per hour, whenever the calendar allows.</p>
+    <h2 class="meet">Until we meet again</h2>
     <div class="post flip" id="post"><div class="in">
       <div class="face front" id="pfront"><small>GREETINGS FROM</small><span>General Santos</span></div>
       <div class="face back">
@@ -1189,12 +1198,6 @@ html:not(.kb) .ch:focus-visible{outline:none} /* the browser focuses a chapter b
     <p class="cap" id="scap"></p>
     <button class="btn glass" id="turn" style="margin-top:16px">↻ Turn the postcard over</button>
   </div></div>
-  <div class="band soft"><div class="wrap">
-    <div class="head rv"><div class="orn">✦</div><h3>Before you go</h3><p class="intro" id="ckcount">Five little taps, and you're all set.</p></div>
-    <div class="ckl2" id="checks"></div>
-    <div class="done" id="done" role="status" aria-live="polite"><p class="serif" id="donemsg">All set. Thank you!</p><p class="muted" style="margin:6px 0 0">Safe travels, and see you again soon.</p></div>
-    <div class="card rv c" style="margin-top:22px"><h4>Check-out at <span id="tout2">12:00 noon</span></h4><p class="muted" style="margin:0">We hope your last morning is as unhurried as your stay.</p><p class="muted" style="margin:10px auto 0">Would you like a little more time? Message us before noon and we'll do our best. Late check-out is ₱200 per hour, whenever the calendar allows.</p></div>
-  </div></div>
   <div class="band glow"><div class="wrap c">
     <div class="glassgold rv">
       <div class="orn">✦</div>
@@ -1207,7 +1210,7 @@ html:not(.kb) .ch:focus-visible{outline:none} /* the browser focuses a chapter b
     <div class="cta" style="justify-content:center"><a class="btn" href="https://m.me/699640026568720">Message us on Messenger</a></div>
     <div class="orn" style="margin-top:40px">✦</div>
     <p class="serif" style="font-style:italic;font-size:1.625rem;margin-top:4px" id="untilname">See you again soon!</p>
-    <p class="foot">© 2025–2026 Cascade Hideaway · Guest Guide v9.3</p>
+    <p class="foot">© 2025–2026 Cascade Hideaway · Guest Guide v9.4</p>
   </div></div>
 </section>
 </main>
@@ -1252,11 +1255,12 @@ html:not(.kb) .ch:focus-visible{outline:none} /* the browser focuses a chapter b
 
 <aside class="sheet" id="sh-help" role="dialog" aria-modal="true" aria-label="Ask for a hand"><div class="grab"></div>
   <div class="shead"><h2>Ask for a hand</h2><button class="x" data-close aria-label="Close">×</button></div>
-  <p class="muted">Choose a topic and we'll prepare the message. Copy it, then send it on Airbnb or Messenger.</p>
   <div class="seg" id="htopic" role="group" aria-label="Topic"></div>
   <p class="muted" id="hself"></p>
+  <p class="label">STILL NOT RIGHT? SEND US THIS</p>
   <div class="tpl" id="htpl"></div>
   <div class="cta"><button class="btn gold" id="hcopy">Copy message</button><a class="btn" href="https://www.airbnb.com/guest/messages">Airbnb</a><a class="btn" href="https://m.me/699640026568720">Messenger</a></div>
+  <div class="card" style="margin-top:22px"><h3 class="h4">Need someone at the house?</h3><p class="muted" style="margin:0"><span data-og-has hidden>Our on-ground partner is a call away. </span>In an emergency, call 911 first.</p><div class="cta"><a class="btn" data-og-tel data-og-has hidden>Call our partner</a><a class="btn" href="tel:911">Call 911</a></div></div>
 </aside>
 
 <aside class="sheet" id="sh-wifi" role="dialog" aria-modal="true" aria-label="Wi-Fi"><div class="grab"></div>
@@ -1266,18 +1270,18 @@ html:not(.kb) .ch:focus-visible{outline:none} /* the browser focuses a chapter b
   <p class="muted">Fibre broadband, with backup power so it stays on through a brownout. The TV is ready with Netflix, YouTube Premium and Samsung TV Plus.</p>
 </aside>
 
-<aside class="sheet" id="sh-arrive" role="dialog" aria-modal="true" aria-label="Getting here"><div class="grab"></div>
-  <div class="shead"><h2>Getting here</h2><button class="x" data-close aria-label="Close">×</button></div>
-  <div class="card"><p class="label">YOUR DESTINATION</p><p style="margin:0 0 4px">Block 47, Lot 39, Bria Homes, Conel Road, Brgy. San Isidro, General Santos City</p>
+<aside class="sheet arv" id="sh-arrive" role="dialog" aria-modal="true" aria-label="Getting here"><div class="grab"></div>
+  <div class="shead"><h2>Welcome home</h2><button class="x" data-close aria-label="Close">×</button></div>
+  <div class="card"><img class="ph2" data-lz="1" data-src="img/how-gate.webp" alt="The house front: a white wall with a light wooden fence and gate" width="800" height="450"><h3 class="h4">Find us</h3><p style="margin:0">Block 47, Lot 39, Bria Homes. Tell the guard you're staying at Cascade Hideaway, then look for this wooden gate.</p>
     <div class="cta"><a class="btn gold" href="https://www.google.com/maps/dir/?api=1&destination=6.1545469,125.1852321&travelmode=driving&dir_action=navigate">Navigate</a><a class="btn" href="https://waze.com/ul?ll=6.1545469,125.1852321&navigate=yes">Waze</a><button class="btn" data-copy="Cascade Hideaway, Block 47, Lot 39, Bria Homes, Conel Road, Brgy. San Isidro, General Santos City">Copy</button></div></div>
-  <ol class="steps">
-    <li><b>From the airport</b><span>About 25 to 35 minutes to the door.</span><span>Book a GrabTaxi, not GrabCar, or take a metered cab from the terminal kiosk. Start your map before you set off; Bria Homes has a few entrances.</span></li>
-    <li><b>At the village gate</b><span>Let the guard know you're staying at Cascade Hideaway, Block 47 Lot 39. Your name is already on their list.</span><span>Keep your map running to the door, then park in front of or beside the house.</span></li>
-    <li><b>Your door code</b><span>We send it normally one day before check-in, once each guest's name and ID photo are in. If you booked with us directly, it follows once your stay is paid and the ₱800 security deposit is in.</span><span>The door locks itself behind you, so there's no key to keep track of.</span></li>
-    <li><b>Step inside</b><span>Your key card is on the wooden tray below the TV, beside the remotes.</span><span>The aircon is already on, cooling the house for you.</span></li>
-  </ol>
-  <div id="locklock"></div>
-  <div class="card"><h4>Parking</h4><p class="muted" style="margin:0">There's space for one car per stay. The roadside is shared with our neighbours, first come, first served, and the nearest spots fill by evening, so arriving before 8 PM gives you the widest choice.</p></div>
+  <h3 class="stp">Open the door</h3>
+  <ol class="steps"><li><span>Tap the keypad to wake it.</span></li><li><span>Enter the code from your booking message, then #.</span></li><li><span>Turn the handle and come in.</span></li></ol>
+  <p class="muted">It locks itself behind you. Your key card is on the wooden tray below the TV, and the aircon is already on for you.</p>
+  <details class="fold" id="lockfold"><summary><span><b>The keypad in pictures</b><small>Each step, shown</small></span><span class="chev">⌄</span></summary><div class="fb"><div id="locklock"></div></div></details>
+  <div class="wfbox"><div class="wfrow"><div class="wft"><p class="label">WI-FI</p><p class="serif wfv">WelcomeToCascade-5G</p></div><button class="btn" data-copy="WelcomeToCascade-5G" aria-label="Copy network">Copy</button></div><div id="wifiarr"></div></div>
+  <details class="fold"><summary><span><b>From the airport</b><small>We suggest a <span class="gt">GrabTaxi</span>, about 25 to 35 minutes</small></span><span class="chev">⌄</span></summary><div class="fb"><p class="muted" style="margin:0">The ride to the door usually takes about 25 to 35 minutes. We suggest a <span class="gt">GrabTaxi</span>, or a metered cab from the terminal kiosk. It helps to start your map before you set off, as Bria Homes has a few entrances.</p></div></details>
+  <details class="fold"><summary><span><b>Your door code</b><small>Sent about one day before check-in</small></span><span class="chev">⌄</span></summary><div class="fb"><p class="muted" style="margin:0">We send it normally one day before check-in, once each guest's name and ID photo are in. If you booked with us directly, it follows once your stay is paid and the ₱800 security deposit is in.</p></div></details>
+  <details class="fold"><summary><span><b>Parking and gate</b><small>One space for your stay</small></span><span class="chev">⌄</span></summary><div class="fb"><p class="muted" style="margin:0">There's space for one car per stay. The roadside is shared with our neighbours, first come, first served, and the nearest spots fill by evening, so arriving before 8 PM gives you the widest choice. For the gate, an extra lock is indoors with the key card and remotes, should you like one.</p></div></details>
   <p class="muted" style="font-size:0.875rem">Need a hand with the keypad? Message us<span data-og-has hidden>, or call <span data-og-name>our on-ground partner</span> on <a data-og-tel><span data-og-phone></span></a></span>. We're always happy to help.</p>
 </aside>
 
@@ -1292,6 +1296,7 @@ html:not(.kb) .ch:focus-visible{outline:none} /* the browser focuses a chapter b
   <div class="pmap"><svg id="pmap" viewBox="-200 -200 400 400" role="img" aria-label="Map of nearby places around Cascade Hideaway"></svg></div>
   <div class="pdetail" id="pdetail" hidden></div>
   <div id="plist"></div>
+  <div class="nearby"><a href="https://www.google.com/maps/search/tourist+attractions/@6.1545469,125.1852321,15z"><span data-ic="compass"></span>Attractions</a><a href="https://www.google.com/maps/search/cafes/@6.1545469,125.1852321,15z"><span data-ic="coffee"></span>Cafés</a><button type="button" data-open="dmap"><span data-ic="utensils"></span>Restaurants</button><a href="https://www.google.com/maps/search/atm/@6.1545469,125.1852321,15z"><span data-ic="banknote"></span>ATMs</a><a href="https://www.google.com/maps/search/pharmacy/@6.1545469,125.1852321,15z"><span data-ic="pill"></span>Pharmacies</a><a href="https://www.google.com/maps/search/grocery+store/@6.1545469,125.1852321,15z"><span data-ic="cart"></span>Groceries</a></div>
   <p class="muted c" style="font-size:.8rem;margin-top:12px">Map not to scale: nearby places are spread out so each pin is easy to tap.</p>
   </div>
 </aside>
@@ -1538,7 +1543,7 @@ const personalise=()=>{
  $('#pto').textContent=name?`To: ${name}`:'To: our guest';
  $('#untilname').textContent=name?`See you again soon, ${name}!`:'See you again soon!';
  let line=[],notice='';
- const qa=$('#qarrive');qa.classList.remove('hot');
+ const qa=$('#qarrive');qa.classList.remove('hot');$('#qarrive-t').textContent=t===ci?'Arriving now?':'Getting here';
  if(ci&&co){
   const nights=Math.max(1,dayDiff(ci,co)),n=dayDiff(ci,t)+1;
   if(t<ci){line=[`Arriving ${fmtD(ci)}`,`${nights} night${nights>1?'s':''}`];qa.classList.add('hot')}
@@ -1553,7 +1558,7 @@ const personalise=()=>{
  $('#stayline').innerHTML=line.map(x=>`<span>${esc(x)}</span>`).join('');$('#stayline').classList.toggle('plain',!(ci&&co)); /* no dates: the times show once, under Your stay */
  if(ci&&co){$('#tin').innerHTML=`${esc(fmtD(ci))}<small style="display:block;font:600 .95rem Raleway,sans-serif;color:var(--goldt);margin-top:4px">2:00 PM</small>`;$('#tout').innerHTML=`${esc(fmtD(co))}<small style="display:block;font:600 .95rem Raleway,sans-serif;color:var(--goldt);margin-top:4px">${esc(cot)}</small>`;const nn=Math.max(1,dayDiff(ci,co));$('#stay-sub').textContent=`${nn} night${nn>1?'s':''} with us${name?', '+name:''}. We hope every one of them is restful.`;$('#stay-sub').hidden=false}
  else{$('#tin').textContent='2:00 PM';$('#tout').textContent='12:00 noon';$('#stay-sub').hidden=true}
- if($('#tout2'))$('#tout2').textContent=co?`${cot}, ${fmtD(co)}`:'12:00 noon';
+ $('#fwh').textContent=moment==='out'?`${part}${nm}`:moment==='post'?`Thank you${nm}`:'Before you go';$('#fwi').textContent=moment==='out'?`Check-out is at ${cot}.`:co?`Check-out is on ${fmtD(co)}, ${cot}.`:'Check-out is at 12 noon.';
  const nt=$('#notice');nt.hidden=!notice;nt.textContent=notice;if(expired){nt.setAttribute('data-open','verify');nt.removeAttribute('data-ch')}else{nt.removeAttribute('data-open');nt.setAttribute('data-ch','farewell')}
  passLine();dvEnrol();
  $('#orderintro').textContent=(name?`${name}, some`:'Some')+" evenings are made for staying in. Here's GenSan's best, brought to your door.";
@@ -1594,13 +1599,14 @@ function applyContact(sc){const ph=sc&&sc.onground_phone,has=!!ph&&String(ph).re
  const nm=(sc&&sc.onground_name)||'our on-ground partner',d=String(ph).replace(/\D/g,'').replace(/^0/,'63'),tel='+'+d,pretty=d.replace(/^63(\d{3})(\d{3})(\d{4})$/,'+63 $1 $2 $3');
  $$('[data-og-name]').forEach(e=>e.textContent=nm);$$('[data-og-phone]').forEach(e=>e.textContent=pretty);$$('[data-og-tel]').forEach(e=>e.href='tel:'+tel)}
 const WAIT_OFF='It looks like you’re offline. We’ll find your booking as soon as you’re connected again.',waitText=what=>`Thank you for your patience while we find your booking. ${what} will appear here as soon as we do, from 3 days before you arrive. If you booked on Airbnb, ${what==='Your door guide'?'it’s':'they’re'} also in your check-in message there.`;
+new MutationObserver(()=>{$('#lockfold').open=!!$('#locklock').querySelector('.locked,.card')}).observe($('#locklock'),{childList:true}); /* a waiting or lock card is never folded away */
 function renderLocks(){const ok=(G.ver&&!G.expired&&!isExpired())||!!sget(SK.ADMIN)||passLive();
  const waitCard=(what,k)=>`<div class="card c waitc"><p class="serif" style="font-size:1.4rem;margin:0 0 6px">${what}</p><p class="muted" style="margin:0 0 12px">${navigator.onLine===false?WAIT_OFF:waitText(what)}</p><a class="btn gold wbtn" href="https://www.airbnb.com/guest/messages">Message your host</a><a class="btn wbtn" href="https://m.me/699640026568720">Message us on Messenger</a><button class="btn wbtn" data-open="verify" data-lk="${k}">Try another name</button></div>`;
  const lockCard=(what,k)=>`<div class="locked"><p class="serif" style="font-size:1.4rem;margin:0 0 6px">${ic('lock')}${what}</p><p class="muted" style="margin:0 0 12px">Open the link in your booking message, or confirm your booking.</p><button class="btn gold" data-open="verify" data-lk="${k}">✦ Open my stay</button></div>`;
  const sf=String(sget('cg_secfrom')||'').slice(0,10),early=/^\d{4}-\d\d-\d\d$/.test(sf)&&today()<sf&&!sget('ch_v2_token')&&!sget(SK.ADMIN);
  const opensCard=what=>`<div class="card c"><p class="serif" style="font-size:1.4rem;margin:0 0 6px">${ic('lock')}${what}</p><p class="muted" style="margin:0">Opens on ${esc(fmtD(sf))}, 3 days before you arrive.</p></div>`;
  const doorGuide=`<img src="img/smartlock.webp" alt="Smart lock guide: wake the keypad, enter your PIN and press #, turn the handle, close the door firmly" style="width:100%;border-radius:16px;margin:4px 0 12px;display:block">`;
- const sc=ok?secrets():null;applyContact(sc);const vc=$('#vchip');if(vc)vc.hidden=!!(sget(SK.VER)||sget(SK.ADMIN)||NS.has());
+ const sc=ok?secrets():null;applyContact(sc);$('#wifiarr').innerHTML=sc?`<div class="wfrow"><div class="wft"><p class="label">PASSWORD</p><p class="serif brk wfv">${esc(sc.wifi_password)}</p></div><button class="btn" data-copy="${esc(sc.wifi_password)}" aria-label="Copy password">Copy</button></div>`:'<div class="wfrow"><button class="btn" data-open="wifi">See your Wi-Fi details</button></div>';const vc=$('#vchip');if(vc)vc.hidden=!!(sget(SK.VER)||sget(SK.ADMIN)||NS.has());
  if(!ok){const w=NS.waiting();$('#wifilock').innerHTML=w?waitCard('Your Wi-Fi details','wifi'):lockCard('Your Wi-Fi details','wifi');$('#locklock').innerHTML=w?waitCard('Your door guide','door'):lockCard('Your door guide','door');return}
  if(early&&!sc){$('#wifilock').innerHTML=opensCard('Your Wi-Fi details');$('#locklock').innerHTML=opensCard('Your door guide');return}
  const fetching=`<div class="card c"><p class="muted" style="margin:0">Fetching your Wi-Fi details…</p><p class="muted" style="margin:8px auto 0;font-size:.875rem">If you booked on Airbnb, they're also in your check-in message there.</p></div>`,
@@ -1655,7 +1661,7 @@ window.addEventListener('online',()=>{mintSilent()});
 /* Queue in memory; one batch of up to 20 every 30 s and when the page is hidden (fetch keepalive); at most 60 events per device per Manila day.
    No name, date, message text or contact detail is ever queued. The stay token goes only with events queued after sign-in. A failed send is dropped without a trace. */
 const TRK=(()=>{
- const OV=window.__cgTrk||{},LOCAL=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)||location.protocol==='file:',DAYCAP=60,BATCH=20,EVERY=30000,AWAY=30*6e4,GVER='9.3',Q=[];
+ const OV=window.__cgTrk||{},LOCAL=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)||location.protocol==='file:',DAYCAP=60,BATCH=20,EVERY=30000,AWAY=30*6e4,GVER='9.4',Q=[];
  const SRC=/[?&]s=qr(&|$)/.test(location.search)?'qr':null;let secI=-1,secAt=0,hiddenAt=0,vDone=false,busy=false;
  try{if(/[?&]notrack=1(&|$)/.test(location.search))store.set('cg_staffdev','1')}catch(e){}
  const standalone=()=>{try{return !!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}catch(e){return false}};
@@ -2099,7 +2105,7 @@ const AMEN=[
  {h:"Wardrobe and steamer",p:"Quality hangers and a steamer in the cabinet. Kindly unplug it after use.",i:"hanger"},
  {h:"Welcome amenities",p:"Complimentary coffee, purified water and essential toiletries.",i:"gift",w:1}];
 const RUN=[["Wi-Fi router","about 22 hours"],["LED lamp","about 22 hours"],["Smartphone","about 13 charges"],["Laptop (thin)","about 4 hours"],["Stand fan","about 2½ hours"],['TV 55"',"about 2 hours"]];
-const RULES=[["feather","rgba(150,170,200,.18)","A peaceful home","The house is kept for quiet, restful stays, so we kindly ask that it stays free of gatherings and events."],["slippers","rgba(201,150,58,.18)","Shoes at the door","Slippers are waiting for you on the rack by the entrance."],["nosmoke","rgba(110,160,110,.18)","A smoke-free home","Smoking and vaping are not permitted anywhere inside the house. The porch is yours for both; thank you for keeping the rooms, linens and air fresh for every guest."],["pot","rgba(220,150,80,.18)","Cooking? Switch on the exhaust","Please turn on the kitchen exhaust fan while you cook, and leave it running a few minutes after. It keeps the whole house smelling fresh."],["moon","rgba(120,110,170,.18)","Quiet from 10 PM","Please keep voices and music soft after 10 PM, for the neighbours who share our street."],["drop","rgba(90,150,190,.18)","Our plumbing","Please place tissue and sanitary items in the little bin; the plumbing here is delicate."],["bulb","rgba(220,180,80,.2)","Lights off when out","Please switch off the aircon and lights when you head out. Thank you for helping us care for GenSan."]];
+const RULES=[["slippers","Shoes off, slippers on at the door"],["moon","Soft voices after 10 PM"],["nosmoke","Smoke or vape on the porch only"],["pot","Exhaust fan on while you cook"],["trash","Tissue in the little bin, never the bowl"],["feather","For restful stays, not gatherings"]];
 const QUAKE=["<b>While it shakes:</b> drop, cover and hold on. Keep clear of windows and tall furniture. If you're in bed, stay there and shield your head with a pillow.","<b>Once it stops:</b> check on yourself and anyone with you, and slip on shoes before walking. Aftershocks are normal; stay calm and ready.","<b>If it feels unsafe, step outside calmly</b> with your phone, the key and an ID, and gather in open space away from walls and power lines.","<b>Near the coast?</b> If the shaking is strong or long, head inland or uphill straight away.","<b>Power and utilities:</b> if it's safe, switch off the main breaker. Use your phone's light to see by. The EcoFlow will keep your phone charged.","<b>Reach us right away.</b> Message your host and call our on-ground partner (their number appears with the emergency contacts once your booking is confirmed); we'll guide you step by step. We're with you all the way."];
 const PLACES=[
  {h:"Signature experiences",intro:"Where GenSan feels most like itself.",id:"city-sights",items:[
@@ -2152,8 +2158,8 @@ const POI=[["Sari-Sari Store", "store", 6.1545054, 125.1850504, "~17 m", "Daily"
 const PCAT=[["all","All","map"],["food","Food","utensils"],["store","Stores","bag"],["cafe","Cafés","coffee"],["atm","ATMs","banknote"],["pharmacy","Pharmacy","pill"],["fuel","Fuel","fuel"],["fitness","Fitness","dumbbell"],["resort","Pools","waves"],["mall","Shopping","cart"]];
 const ORD=[["Kamado Japanese","foodpanda","Japanese · Sushi",11,21,"food","d-kamado"],["Mang Inasal","grab","Filipino · Chicken",10,20.5,"food","d-manginasal"],["Oona Café & Co.","grab","Coffee · Café",15,21,"food","oona"],["Tambilawan","grab","Filipino · Halal",10,21,"food","tambilawan"],["Kan-A 24/7","foodpanda","Filipino · Lugaw",0,0,"food","d-kana"],["McDonald's","grab","Fast food",0,0,"food","d-mcdo"],["Jollibee","grab","Fast food · Filipino",0,0,"food","d-jollibee"],["Chowking","grab","Chinese-Filipino",7,22,"food","d-chowking"],["Max's Chicken","foodpanda","Filipino · Fried chicken",10,21,"food","d-maxs"],["KCC Supermarket","grab","Groceries · Produce",9,19.5,"shop","d-kcc"],["7-Eleven","foodpanda","Convenience · Snacks",0,0,"shop","d-7eleven"],["RDEx Tuna Padala","grab","Frozen tuna · Pasalubong",8,18,"shop","d-rdex"],["Mercury Drug","grab","Pharmacy",0,0,"shop","d-mercury"],["S&R Membership Shopping","grab","Imported groceries · Bulk essentials · GrabMart",9,21,"shop","snr-entrance","S&R"]];
 const OCAT=[["all","All"],["food","Food"],["shop","Groceries & essentials"],["grab","Grab"],["foodpanda","foodpanda"]];
-const CHECK=[["trash","Trash in the bins"],["luggage","Belongings packed"],["bulb","Lights and aircon off"],["key","Key card on the tray"],["door","Door closed firmly"]];
-const HELP=[["wifi","Wi-Fi","the Wi-Fi seems slow or isn't connecting","Just send us the message below, and we will take care of it."],["ac","Aircon","the aircon could use a look","Off after a power cut? Switch it on again with its remote, on the wooden tray below the TV. A comfortable setting is 25°C on COOL."],["water","Water","the water or shower could use a look","No hot water? Flip the heater's wall switch on and give it three to five minutes. The red light means it is still heating."],["key","Keypad","I'd like a hand with the keypad","Tap the keypad to wake it, enter your code and press #. If it does not respond, message us and we will get you in."],["other","Something else","I'd love a hand with something"]];
+const CHECK=[["trash","Trash in the big outdoor bin"],["luggage","Belongings packed"],["bulb","Lights off, two-line key pressed"],["key","Key card with the remotes"],["door","Door closed firmly"]];
+const HELP=[["water","Hot water","the hot water could use a look","Is the heater's wall switch on? It needs three to five minutes. The red light means it is still warming."],["ac","Aircon","the aircon could use a look","Off after a power cut? Switch it on again with its remote, on the wooden tray below the TV. A comfortable setting is 25°C on COOL."],["wifi","Wi-Fi","the Wi-Fi seems slow or isn't connecting","Just send us the message below, and we will take care of it."],["key","Keypad","I'd like a hand with the keypad","Tap the keypad to wake it, enter your code and press #. If it does not respond, message us and we will get you in."],["tv","TV","the TV could use a look","Hold the power button at the top of the remote for three seconds. If a login page appears, just message us."],["cooker","Cooker","the cooker could use a look","Place a pan on the centre of the glass first, then press POWER."],["power","Power","the power is out","Wi-Fi and water carry on. The emergency light is on top of the fridge."],["other","Other","I'd love a hand with something",""]];
 
 /* ---------- render ---------- */
 const refocus=(sel)=>{const el=document.querySelector(sel);if(el)el.focus({preventScroll:true})};
@@ -2161,19 +2167,23 @@ const tocHTML=CH.map((c,i)=>`<a href="#${c[0]}" data-ch="${i}"><span><span class
 $('#toc2').innerHTML=tocHTML;
 $('#amen').innerHTML=AMEN.map(a=>a.img?`<div class="tile photo rv${a.w?' wide':''}"><div class="bg" style="background-image:url(img/${a.img}.webp)"></div><div class="tx"><h4>${esc(a.h)}</h4><p>${esc(a.p)}</p></div></div>`:`<div class="tile glow rv${a.w?' wide':''}" style="${a.w?'min-height:170px':''}">${svg(a.i)}<h4>${esc(a.h)}</h4><p>${esc(a.p)}</p></div>`).join('');
 $('#runtime').innerHTML=RUN.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('');
-$('#rules').innerHTML=RULES.map(a=>`<div class="rule rv" style="--tint:${a[1]}"><span class="e" aria-hidden="true">${ic(a[0])}</span><span class="wm" aria-hidden="true">${ic(a[0])}</span><h4>${esc(a[2])}</h4><p>${esc(a[3])}</p></div>`).join('');
+$('#rules').innerHTML=RULES.map(a=>`<li><span class="e" aria-hidden="true">${ic(a[0])}</span>${esc(a[1])}</li>`).join('');
 $('#quake').innerHTML=QUAKE.map(q=>`<li>${q}</li>`).join('');
 const BANDL=['','Under ₱300 a head','₱300 to ₱700 a head','₱700 to ₱1,500 a head','Above ₱1,500 a head'];const band=b=>`<span class="band-p" role="img" aria-label="${BANDL[b]}" title="${BANDL[b]}">${'₱'.repeat(b)}<i aria-hidden="true">${'₱'.repeat(4-b)}</i></span>`;
 const photos=(v)=>{const im=v.img||[];if(!im.length)return'';return `<div class="ph" data-ph>${im.map((s,i)=>`<img src="img/${s}.webp" alt="${esc(v.n)}${im.length>1?', photo '+(i+1)+' of '+im.length:''}" loading="lazy"${i===0?' class="on"':''}>`).join('')}${v.mk?`<span class="mk">${esc(v.mk.toUpperCase())}</span>`:''}${im.length>1?`<button class="nx l" aria-label="Previous photo">‹</button><button class="nx r" aria-label="Next photo">›</button><span class="pips">${im.map((_,i)=>`<b${i===0?' class="on"':''}></b>`).join('')}</span>`:''}</div>`};
 const venue=v=>`<article class="venue rv">${photos(v)}<div class="b"><h4>${esc(v.n)}</h4><p class="meta">${v.b?band(v.b)+' · ':''}${esc(v.m)}</p><div class="tags">${(v.t||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div><p style="margin:0">${esc(v.d)}</p>${v.x?`<p class="miss"><b>Our tip</b><br>${esc(v.x)}</p>`:''}<div class="cta"><a class="btn gold" href="${nav(v.q||v.n)}">${PIN}Navigate</a></div></div></article>`;
 $('#places').innerHTML=PLACES.map(g=>`<div class="band${g.soft?' soft':''}" id="${g.id}"><div class="wrap"><div class="head rv"><div class="orn">✦</div><h3>${esc(g.h)}</h3><p class="intro">${esc(g.intro)}</p></div><div class="vlist">${g.items.map(venue).join('')}</div></div></div>`).join('');
+/* long lists open with the first few; one tap shows them all */
+const capAll={},cap=(box,n,what,key)=>{const b=box.nextElementSibling;if(b&&b.classList.contains('moreb'))b.remove();const k=[...box.children];if(capAll[key]||k.length<=n)return;k.slice(n).forEach(e=>e.hidden=true);
+ box.insertAdjacentHTML('afterend',`<div class="c moreb"><button type="button" class="btn">See all ${k.length}${what}</button></div>`);box.nextElementSibling.firstChild.addEventListener('click',()=>{capAll[key]=true;const f=k[n];k.forEach(e=>e.hidden=false);box.nextElementSibling.remove();f.tabIndex=-1;f.focus({preventScroll:true})})};
+$$('#places .vlist').forEach((v,i)=>cap(v,2,'','p'+i));
 $('#malls').innerHTML=MALLS.map(venue).join('');
 $('#snrcard').innerHTML=venue({n:"S&R Membership Shopping",q:"6.1199805,125.1851099",img:["snr-front","snr-entrance","snr-inside","p1370128"],mk:"Now Open",m:"National Highway, Lagao · across from Gaisano Mall · about 4.5 km",t:["Imported groceries","Bulk essentials","Food court"],d:"Warehouse-style shopping for imported groceries and bulk essentials, with a bright food court inside. A membership is needed in-store; prefer to stay in? Order through GrabMart.",x:"Pick up snacks and drinks for the house here, or have them delivered through GrabMart."}).replace('</div></div></article>','<a class="btn" href="https://mart.grab.com/ph/en/search?keyword=S%26R" style="margin-left:10px">Order on GrabMart</a></div></div></article>');
 $('#phrases').innerHTML=PHR.map(p=>`<tr><td><b>${esc(p[0])}</b></td><td style="font-weight:400" class="muted">${esc(p[1])}</td></tr>`).join('');
 $('#gems').innerHTML=GEMS.map(a=>`<div class="ctile rv"><div class="bg" style="background-image:url(img/${a[3]}.webp)"></div><span class="e" aria-hidden="true">${ic(a[0])}</span><h4>${esc(a[1])}</h4><p>${esc(a[2])}</p><a class="btn gold" href="${a[4]}">${PIN}${esc(a[5])}</a></div>`).join('');
 
 let dsel=store.get('cg-d')||'all';
-const drawD=()=>{$('#dfilter').innerHTML=DCAT.map(c=>`<button data-d="${c[0]}" aria-pressed="${c[0]===dsel}">${esc(c[1])}</button>`).join('');$('#dining').innerHTML=DINE.filter(v=>dsel==='all'||v.c===dsel).map(venue).join('');watch($('#dining'))};
+const drawD=()=>{$('#dfilter').innerHTML=DCAT.map(c=>`<button data-d="${c[0]}" aria-pressed="${c[0]===dsel}">${esc(c[1])}</button>`).join('');$('#dining').innerHTML=DINE.filter(v=>dsel==='all'||v.c===dsel).map(venue).join('');cap($('#dining'),6,' places','d-'+dsel);watch($('#dining'))};
 $('#dfilter').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;dsel=b.dataset.d;store.set('cg-d',dsel);drawD();refocus(`[data-d="${dsel}"]`)});
 const fmt=h=>{const H=Math.floor(h),M=Math.round((h-H)*60),ap=H>=12?'PM':'AM',h12=H%12||12;return h12+(M?':'+String(M).padStart(2,'0'):'')+' '+ap};
 let osel='all';
@@ -2182,11 +2192,11 @@ const drawO=()=>{const h=nowH();$('#ofilter').innerHTML=OCAT.map(c=>`<button dat
  const url=o[1]==='grab'?(o[5]==='shop'?'https://mart.grab.com/ph/en/search?keyword=':'https://food.grab.com/ph/en/restaurants?search=')+encodeURIComponent(o[7]||o[0]):(FP[o[0]]||'https://www.foodpanda.ph/city/general-santos');
  const st=open?`<span class="st on">${allDay?'Open 24/7':'Open now'}</span>`:`<span class="st">Opens ${fmt(o[3])}${h>=o[4]?' tomorrow':''}</span>`;
  const CART='<svg viewBox="0 0 24 24" fill="none" stroke-width="1.4" stroke-linecap="round"><path d="M3 4h2l2.5 11h10.5l2-7H7"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>';
- return `<div class="ord rv">${o[6]?`<div class="art" style="background-image:url(img/${o[6]}.webp)">`:`<div class="art g"><span class="lg">${esc(o[7]||'')}</span>${CART}`}${st}<span class="pl">${o[1]==='grab'?'GRAB':'FOODPANDA'}</span></div><div class="b"><h4>${esc(o[0])}</h4><div class="sub">${esc(o[2])} · ${allDay?'open all day':fmt(o[3])+' to '+fmt(o[4])}</div><a class="btn gold" href="${url}">${BAG}Order on ${o[1]==='grab'?(o[5]==='shop'?'GrabMart':'Grab'):'foodpanda'}</a></div></div>`}).join('');watch($('#orders'))};
+ return `<div class="ord rv">${o[6]?`<div class="art" style="background-image:url(img/${o[6]}.webp)">`:`<div class="art g"><span class="lg">${esc(o[7]||'')}</span>${CART}`}${st}<span class="pl">${o[1]==='grab'?'GRAB':'FOODPANDA'}</span></div><div class="b"><h4>${esc(o[0])}</h4><div class="sub">${esc(o[2])} · ${allDay?'open all day':fmt(o[3])+' to '+fmt(o[4])}</div><a class="btn gold" href="${url}">${BAG}Order on ${o[1]==='grab'?(o[5]==='shop'?'GrabMart':'Grab'):'foodpanda'}</a></div></div>`}).join('');cap($('#orders'),8,' kitchens','o-'+osel);watch($('#orders'))};
 $('#ofilter').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;osel=b.dataset.o;drawO();refocus(`[data-o="${osel}"]`)});
 
 const ckKey=()=>'cg-ck:'+(G.ci||'guest');let done=[];try{done=JSON.parse(store.get('cg-ck:'+((sget(SK.VER)&&sget(SK.CI))||'guest'))||'[]').filter(n=>Number.isInteger(n)&&n>=0&&n<5)}catch(e){}
-const drawC=()=>{$('#checks').innerHTML=CHECK.map((c,i)=>`<button class="ckc" role="checkbox" aria-checked="${done.includes(i)}" data-c="${i}"><span class="tick"></span><span class="e" aria-hidden="true">${ic(c[0])}</span><span>${esc(c[1])}</span></button>`).join('');const all=done.length===CHECK.length;$('#ckcount').textContent=all?'Beautifully done.':`${CHECK.length-done.length} little tap${CHECK.length-done.length>1?'s':''} to go.`;$('#done').classList.toggle('on',all);$('#donemsg').textContent=G.name?`All set, ${G.name}. Thank you!`:'All set. Thank you!'};
+const drawC=()=>{$('#checks').innerHTML=CHECK.map((c,i)=>`<button class="ckc" role="checkbox" aria-checked="${done.includes(i)}" data-c="${i}"><span class="tick"></span><span class="e" aria-hidden="true">${ic(c[0])}</span><span>${esc(c[1])}</span></button>`).join('');const all=done.length===CHECK.length;$('#ckcount').textContent=all?'Beautifully done.':!done.length?"Five little things, and you're all set.":`${CHECK.length-done.length} little tap${CHECK.length-done.length>1?'s':''} to go.`;$('#done').classList.toggle('on',all);$('#donemsg').textContent=G.name?`All set, ${G.name}. Thank you!`:'All set. Thank you!'};
 const sparkle=()=>{if(RM)return;const d=$('#done');for(let i=0;i<22;i++){const sp=document.createElement('i');sp.className='spark';sp.style.left=Math.random()*100+'%';sp.style.animationDelay=(Math.random()*.6)+'s';sp.style.background=['#C9963A','#e9c98a','#f6eedf','#b27a2a'][i%4];d.appendChild(sp);setTimeout(()=>sp.remove(),3200)}};
 $('#checks').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const i=+b.dataset.c,was=done.length===CHECK.length;done=done.includes(i)?done.filter(x=>x!==i):[...done,i];store.set(ckKey(),JSON.stringify(done));drawC();const nb=$(`[data-c="${i}"]`);nb.classList.add('pop');nb.focus({preventScroll:true});if(!was&&done.length===CHECK.length){sparkle();TRK.q('checklist_done')}});
 
@@ -2221,12 +2231,13 @@ const drawP=()=>{$('#pfilter').innerHTML=PCAT.filter(c=>c[0]==='all'||POI.some(p
  drawMap&&0;$('#plist').innerHTML=POI.filter(p=>pcat==='all'||p[1]===pcat).map(p=>{const walk=/m$/.test(p[4])&&!/km/.test(p[4]);const u=`https://www.google.com/maps/dir/?api=1&destination=${p[2]},${p[3]}&travelmode=${walk?'walking':'driving'}&dir_action=navigate`;
   return `<div class="prow${POI.indexOf(p)===psel?' sel':''}" data-pi="${POI.indexOf(p)}"><span class="pe" aria-hidden="true">${ic(em[p[1]]||'pin')}</span><span class="pt"><b>${esc(p[0])}</b><small>${esc(p[4])} · ${esc(p[5])}</small></span><a class="btn gold sm" href="${u}">${walk?'Walk':'Navigate'}</a></div>`}).join('')};
 $('#pfilter').addEventListener('click',e=>{const b=e.target.closest('[data-pc]');if(b){pcat=b.dataset.pc;psel=-1;$('#pdetail').hidden=true;drawP();drawMap();refocus(`[data-pc="${pcat}"]`)}});
-let htopic='wifi';
+let htopic='water';
 function drawHelp(){$('#htopic').innerHTML=HELP.map(h=>`<button data-h="${h[0]}" aria-pressed="${h[0]===htopic}">${esc(h[1])}</button>`).join('');const h=HELP.find(x=>x[0]===htopic);
  $('#hself').textContent=passLive()&&!helpPicked?'':h[3]||'';
  const stay=G.ci&&G.co?` (staying ${fmtD(G.ci)} to ${fmtD(G.co)})`:'';
- $('#htpl').textContent=passLive()&&!helpPicked?passMsg():`Hi! This is ${G.name||'your guest'} at Cascade Hideaway, Block 47 Lot 39${stay}. ${h[2][0].toUpperCase()+h[2].slice(1)}. Whenever you have a moment, thank you so much!`}
+ $('#htpl').textContent=passLive()&&!helpPicked?passMsg():`Hi! This is ${G.name||'your guest'} at Cascade Hideaway${stay}. ${h[2][0].toUpperCase()+h[2].slice(1)}. Thank you!`}
 $('#htopic').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(b){htopic=b.dataset.h;helpPicked=true;drawHelp();refocus(`[data-h="${htopic}"]`)}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ht]');if(b){htopic=b.dataset.ht;helpPicked=true;drawHelp()}},true); /* Message us under a how-to opens the right topic */
 $('#hcopy').addEventListener('click',()=>copy($('#htpl').textContent));
 
 /* ---------- motion: cover slideshows, photo slides, reveals ---------- */

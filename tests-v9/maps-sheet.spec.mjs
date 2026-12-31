@@ -369,8 +369,8 @@ test('M2o Settle In is its own tab: the letter button and a swipe reach it; its 
   await h.page.locator('#cue').click();
   await at('settle');
   await expect.poll(() => h.page.evaluate(() => location.hash)).toBe('#settle');
-  for (const [name, id] of [['Nearby places', 'city'], ['Restaurants nearby', 'table'], ['Order food', 'orderin']]) {
-    await h.page.evaluate((n) => [...document.querySelectorAll('.wr > *')].find((e) => e.textContent.includes(n)).click(), name);
+  for (const [name, id] of [['Explore', 'city'], ['Dine', 'table'], ['Order in', 'orderin']]) {
+    await h.page.evaluate((n) => [...document.querySelectorAll('.wq > *')].find((e) => e.textContent.includes(n)).click(), name);
     await at(id);
     await h.page.locator('.dot').nth(1).click();
     await at('settle');
