@@ -8,7 +8,8 @@
 <script>/* booking-code link: take #HMxxxxxxxx once and remove it from the address bar before anything else runs or leaves the page. The code lives only in this closure until the app reads it. */
 (function(){var P=null,L=null;function cap(){var h=location.hash;if(!/^#hm/i.test(h))return;var m=/^#(HM[A-Z0-9]{8})$/i.exec(h);P={code:m?m[1].toUpperCase():null};try{history.replaceState(null,'',location.pathname+location.search)}catch(e){try{location.hash=''}catch(e2){}}if(L)L()}
 window.__cgHm={take:function(){var p=P;P=null;return p},peek:function(){return !!P},on:function(f){L=f}};cap();addEventListener('hashchange',cap)})();</script>
-<script>/* first-time visitor: the name gate shows from first paint, the guide behind it stays hidden */try{var l=localStorage;if(!(l.ch_v2_verified||l.ch_v2_isAdmin||l.cg_via||l.cg_pass||l.cg_guest_until||l.cg_code||l.ch_v2_guestName||/ch_guest=1/.test(document.cookie)||window.__cgHm.peek()))document.documentElement.className='gp'}catch(e){}</script>
+<script>/* opened inside the Cascade Staff app (same address, its frame): every saved value lives in the app's memory object and ends with the frame. This phone's own guide data is not read or changed. */window.__cgMem=null;try{if(window.parent!==window){var m=window.parent.__csGuide;if(m&&typeof m==='object')window.__cgMem=m}}catch(e){}</script>
+<script>/* first-time visitor: the name gate shows from first paint, the guide behind it stays hidden */try{var l=window.__cgMem||localStorage;if(!(l.ch_v2_verified||l.ch_v2_isAdmin||l.cg_via||l.cg_pass||l.cg_guest_until||l.cg_code||l.ch_v2_guestName||(!window.__cgMem&&/ch_guest=1/.test(document.cookie))||window.__cgHm.peek()))document.documentElement.className='gp'}catch(e){}</script>
 <meta name="theme-color" content="#1C1006">
 <link rel="apple-touch-icon" href="apple-touch-icon-180.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -1447,7 +1448,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nav=q=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(/^-?\d+\.\d+,\s*-?\d+\.\d+$/.test(q)||/,/.test(q)?q:q+', General Santos City')+'&travelmode=driving&dir_action=navigate';
-const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+const MEM=window.__cgMem; /* inside the Staff app: see the first script */
+const store=MEM?{get(k){return Object.prototype.hasOwnProperty.call(MEM,k)?MEM[k]:null},set(k,v){if(v==null)delete MEM[k];else MEM[k]=String(v)}}:{get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
 // live-guide format: values are JSON-encoded under the ch_v2_* keys
 const sget=k=>{const v=store.get(k);if(v==null)return null;try{return JSON.parse(v)}catch(e){return v}};
 const sset=(k,v)=>store.set(k,v==null?null:JSON.stringify(v));
@@ -1712,9 +1714,9 @@ const TRK=(()=>{
 
 /* ---------- live gate: same RPCs, keys, steps, guest pass and expiry rules as the live guide ---------- */
 const DAY_MS=864e5;
-const guestPass={set(){try{document.cookie='ch_guest=1; expires='+new Date(Date.now()+DAY_MS).toUTCString()+'; path=/; SameSite=Strict'}catch(e){}try{store.set('cg_guest_until',String(Date.now()+DAY_MS))}catch(e){}},
- has(){try{if(document.cookie.includes('ch_guest=1'))return true}catch(e){}return +(store.get('cg_guest_until')||0)>Date.now()},
- clear(){try{document.cookie='ch_guest=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'}catch(e){}store.set('cg_guest_until',null);store.set('cg_guest_name',null)}};
+const guestPass={set(){try{if(!MEM)document.cookie='ch_guest=1; expires='+new Date(Date.now()+DAY_MS).toUTCString()+'; path=/; SameSite=Strict'}catch(e){}try{store.set('cg_guest_until',String(Date.now()+DAY_MS))}catch(e){}},
+ has(){try{if(!MEM&&document.cookie.includes('ch_guest=1'))return true}catch(e){}return +(store.get('cg_guest_until')||0)>Date.now()},
+ clear(){try{if(!MEM)document.cookie='ch_guest=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'}catch(e){}store.set('cg_guest_until',null);store.set('cg_guest_name',null)}};
 function computeExpiry(){const co=sget(SK.CO);if(co)return new Date(String(co).slice(0,10)+'T23:59:59+08:00').getTime()+DAY_MS;return (+sget(SK.FIRST)||Date.now())+7*DAY_MS}
 function isExpired(){const f=+sget(SK.FIRST)||Date.now();if(Date.now()-f<90000)return false;return Date.now()>=computeExpiry()}
 const GSTEPS=['name','code','notyet','checking','success','adminpw','admin','blocked','expired','pass'];
